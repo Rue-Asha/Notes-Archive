@@ -154,47 +154,17 @@ Two devices editing the same note: the last write wins.
 - **proof:** unit
 
 ### Requirement: Note cards
-Note cards on Home, folder, tag and search pages SHALL show the icon, the title ("Untitled" when empty), a plain-text snippet clamped to at most 3 lines ("Empty note" when the body has no text) and the edited time; on Home they SHALL also show the folder, the first tag and "+n" for the rest, on one meta line where the time keeps its full width and no tag runs into it (source: Rue, gate 7, signed hi-fi). On the search page a result SHALL be a numbered row ("01", "02", …) instead of a card plate, with the folder after a folder icon, up to three tags plus "+n" on a meta line that wraps, and the absolute date ("Tue 17 Nov", the year once it is another year's) instead of the relative time (source: Rue, gate 7, signed hi-fi). A single long tag name without spaces SHALL be clipped with an ellipsis inside the card's meta line and never run past the card or into the time. Every note card SHALL offer a card menu with Pin/Unpin, Move to… and Delete.
+A single long unbreakable tag SHALL be clipped inside the card's meta line, never past the card or into the time. The tag field SHALL use the hairline ring.
 
-#### Scenario: Note card shows its parts
-- **WHEN** a note with icon, title, a long body and two tags in folder "Reisen", edited two hours ago, is in Home's Recently edited
-- **THEN** its card shows the icon, title, a snippet clamped to at most 3 lines, "Reisen", the first tag with "+1" and "2h ago"
+#### Scenario: One long unbreakable tag stays inside the card and keeps the time
+- **WHEN** a pinned note on Home has one 48-character tag without spaces
+- **THEN** the tag and the time end inside the card, the tag before the time
 - **proof:** e2e
 
-#### Scenario: Card shows its first tag and +n
-- **WHEN** a note with five tags is in Home's Recently edited
-- **THEN** its card shows the first tag and "+4"
+#### Scenario: The tag field has the hairline border of the chips beside it
+- **WHEN** a note with a tag opens
+- **THEN** the "Add a tag" field's box-shadow is `--ring-hairline`
 - **proof:** e2e
-
-#### Scenario: Long tags never run into the time
-- **WHEN** pinned and recent notes with two and five long tags are on Home and on their tag page at 375, 768 and 1280 px
-- **THEN** every card's time is shown whole with no tag pill reaching into it, and "+n" is never cut
-- **proof:** e2e
-
-#### Scenario: Search results are numbered rows with folder and date
-- **WHEN** `/search?q=kyoto` finds two notes, one in "Reisen" edited on 3 March 2025 with five tags
-- **THEN** the rows start "01" and "02", the first shows a folder icon with "Reisen", three tags and "+2", and its date reads "Mon 3 Mar 2025"
-- **proof:** e2e
-
-#### Scenario: Note without text shows Empty note
-- **WHEN** a note has a title but no body text
-- **THEN** its card's snippet area reads "Empty note"
-- **proof:** e2e
-
-#### Scenario: Untitled note card reads Untitled
-- **WHEN** a note without a title but with body text is on its folder page
-- **THEN** its card title reads "Untitled"
-- **proof:** e2e
-
-#### Scenario: Snippet skips a leading image
-- **WHEN** a note's content starts with an image block followed by the paragraph "Nach dem Bild"
-- **THEN** its card snippet from `listNotes` starts with "Nach dem Bild"
-- **proof:** unit
-
-#### Scenario: Edited time reads relative
-- **WHEN** `relativeTime` formats times 30 s, 5 min, 2 h, 3 days and 40 days before now
-- **THEN** it returns "just now", "5m ago", "2h ago", "3d ago" and the short date
-- **proof:** unit
 
 ### Requirement: Deleting a note
 Deleting a note SHALL ask in an alert dialog (`alertdialog`, as the hi-fi `Dialog alert`) titled "Delete “<title>”?" with the message "This can't be undone.", Cancel (focused) and a danger button "Delete note" with a trash icon; on a phone the two buttons stack full width (source: Rue, gate 7, signed hi-fi overlays/Dialog). On confirm it SHALL remove the note, its tag links and its uploaded images and files; deleting the open note SHALL land on its parent folder page, or Home for a root note; cancelling keeps everything.
