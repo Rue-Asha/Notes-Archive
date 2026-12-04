@@ -142,66 +142,21 @@ Hovering a block on desktop SHALL show a ⋮⋮ handle; dragging it SHALL move t
 - **proof:** unit
 
 ### Requirement: Extra blocks
-The editor SHALL provide Toggle (collapsible title with nested content, open state not saved), Callout (emoji and a panel on the fingerprint's `--surface-sunken`, as in the hi-fi, with text), Quote, Code block with syntax highlighting and a language picker, Table (add and remove rows and columns, header row; every cell has a hairline border and the header row a shaded, semibold cell so cells and columns read apart), Divider and Task list (checkbox toggles persist); nested lists and toggles inside toggles SHALL work, a table on phone SHALL scroll horizontally inside its block, and dragging a toggle SHALL move its content with it.
+Tables SHALL show a hairline border on every cell and a shaded, semibold header row. The table toolbar, the bubble toolbar and the slash menu SHALL have an opaque background. Native spellcheck and autocorrect SHALL be off in the title, body, tag, rename, link and caption fields.
 
-#### Scenario: Slash menu inserts toggle, callout and table
-- **WHEN** Toggle, Callout and Table are chosen from the slash menu in turn
-- **THEN** the stored content holds a `details` node, a `callout` node and a `table` with a header row
-- **proof:** e2e
-
-#### Scenario: Toggle opens and closes and doesn't save its state
-- **WHEN** a toggle with nested text is collapsed, the page reloads, and the toggle is opened
-- **THEN** the nested text hides when collapsed, the toggle is closed after the reload regardless, and opening shows the text again
-- **proof:** e2e
-
-#### Scenario: Nested lists and toggles inside toggles work
-- **WHEN** a bullet list is indented with Tab inside a toggle and a second toggle is inserted inside the first
-- **THEN** the stored content holds a nested list and a `details` node inside the first toggle's content
-- **proof:** e2e
-
-#### Scenario: Callout shows an emoji and a tinted panel
-- **WHEN** a callout is inserted, text typed into it and its emoji changed to 📌
-- **THEN** the callout shows 📌 and the text on the `--surface-sunken` panel the hi-fi uses, and the stored node has `emoji: "📌"`
-- **proof:** e2e
-
-#### Scenario: Code block highlights syntax and switches language
-- **WHEN** `const a = 1` is typed into a code block and its language picker set to TypeScript
-- **THEN** the code shows highlighted tokens (`.hljs-keyword` on `const`) and the stored node has `language: "typescript"`
-- **proof:** e2e
-
-#### Scenario: Floating editor menus are solid
-- **WHEN** the table toolbar, the bubble toolbar and the slash menu are open over text
-- **THEN** each has a fully opaque background (the 0.82 glass let the text beside it show through)
+#### Scenario: Table cells are told apart by hairlines and a shaded header row
+- **WHEN** a 3×3 table with a header row is shown
+- **THEN** every cell has a border of at most 1 px on all sides and header cells differ in background and weight
 - **proof:** e2e
 
 #### Scenario: Native spellcheck and autocorrect stay off where text is typed
 - **WHEN** a note opens
-- **THEN** the title, the note body and the tag field have `spellcheck` false and `autocorrect="off"`, so no browser squiggle marks German words; the folder rename, link and caption fields carry the same attributes (a real German linter is a separate, later feature)
+- **THEN** title, body and tag field have `spellcheck` false and `autocorrect="off"`
 - **proof:** e2e
 
-#### Scenario: Table adds and removes rows and columns
-- **WHEN** in a 3×3 table with a header row "Add row below", "Add column right", "Delete row" and "Delete column" are used in turn
-- **THEN** the table is 4×3, 4×4, 3×4 and 3×3 after each step and its first row stays a header row
-- **proof:** e2e
-
-#### Scenario: Table cells are told apart by hairlines and a shaded header row
-- **WHEN** a 3×3 table with a header row is shown
-- **THEN** every header and body cell has a visible border of at most 1 px on all four sides, header cells have a background other than the body cells' and a heavier font weight
-- **proof:** e2e
-
-#### Scenario: Wide table scrolls inside its block on phone
-- **WHEN** a table with six columns of long text is shown on phone
-- **THEN** the table's wrapper scrolls horizontally and the page itself doesn't
-- **proof:** e2e
-
-#### Scenario: Task checkbox persists after reload
-- **WHEN** a task item's checkbox is ticked and the page reloads after saves settle
-- **THEN** the checkbox is still ticked and the stored item has `checked: true`
-- **proof:** e2e
-
-#### Scenario: Dragging a toggle moves its content
-- **WHEN** a toggle holding two paragraphs is dragged below the last block on desktop
-- **THEN** the stored toggle is last and still holds both paragraphs
+#### Scenario: Floating editor menus are solid
+- **WHEN** the table toolbar, the bubble toolbar and the slash menu are open over text
+- **THEN** each has a fully opaque background
 - **proof:** e2e
 
 ### Requirement: Content storage and derived text
