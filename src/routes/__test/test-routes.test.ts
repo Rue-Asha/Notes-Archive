@@ -56,7 +56,7 @@ describe('test routes', () => {
 		expect(count('notes')).toBe(1);
 	});
 
-	it('reset deletes every row of every table, notes_fts included, and keeps the migration record', async () => {
+	it('Scenario: Reset empties the archive', async () => {
 		await seeded(FULL);
 		for (const t of TABLES) expect(count(t), t).toBeGreaterThan(0);
 
@@ -67,12 +67,23 @@ describe('test routes', () => {
 		expect(count('schema_migrations')).toBeGreaterThan(0);
 	});
 
-	it('seed returns folder and note ids in input order', async () => {
-		const ids = await seeded(FULL);
+	it('Scenario: Seed returns the ids of what it inserted', async () => {
+		const ids = await seeded({
+			folders: [{ name: 'Trips' }, { name: 'Italy', parent: 0 }],
+			notes: [
+				{ title: 'First', body: 'one\ntwo', folder: 1, tags: ['Reise', 'Übung'] },
+				{ title: 'Second', body: 'Straße' },
+				{ title: 'Third', folder: 0, tags: ['übung'] }
+			]
+		});
+		const stored = async (id: number) => (await storedNote({ params: { id: String(id) } } as never)).json();
 
 		expect(ids.folders).toHaveLength(2);
 		expect(ids.notes).toHaveLength(3);
 		expect(getDb().prepare('SELECT parent_id FROM folders WHERE id = ?').get(ids.folders[1])?.parent_id).toBe(ids.folders[0]);
+		expect(await stored(ids.notes[0])).toMatchObject({ title: 'First', folderId: ids.folders[1], tags: ['Reise', 'Übung'], bodyText: 'one\ntwo' });
+		expect(await stored(ids.notes[1])).toMatchObject({ title: 'Second', folderId: null, tags: [], bodyText: 'Straße' });
+		expect(await stored(ids.notes[2])).toMatchObject({ title: 'Third', folderId: ids.folders[0], tags: ['Übung'], bodyText: '' });
 	});
 
 	it('counts reports the rows of every table', async () => {

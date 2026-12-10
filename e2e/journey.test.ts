@@ -1,4 +1,5 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import type { Page, TestInfo } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, counts, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 import { jpeg, pasteFiles, pasteText } from './media-helpers.ts';
@@ -55,7 +56,7 @@ async function openMenuOf(page: Page, info: TestInfo, text: string) {
 	await expect(page.getByRole('menu', { name: 'Block menu' })).toBeVisible();
 }
 
-test('Done: create a note and format it with slash, shortcuts and the bubble toolbar', async ({ page, request }) => {
+test('Done: create a note and format it with slash, shortcuts and the bubble toolbar @smoke', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	const saves = watchSaves(page);
@@ -89,7 +90,7 @@ test('Done: create a note and format it with slash, shortcuts and the bubble too
 	expect(hasMark(note.content, 'italic', 'Sonnenaufgang')).toBe(true);
 });
 
-test('Done: add a toggle, callout, code block, table, image, PDF and link preview', async ({ page, request }) => {
+test('Done: add a toggle, callout, code block, table, image, PDF and link preview @smoke', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		notes: [{ title: 'Bausteine', content: { type: 'doc', content: Array.from({ length: 8 }, () => paragraph()) } }]
@@ -128,7 +129,7 @@ test('Done: add a toggle, callout, code block, table, image, PDF and link previe
 	for (const type of ['details', 'callout', 'codeBlock', 'image', 'fileCard', 'linkPreview', 'table']) expect(types, type).toContain(type);
 });
 
-test('Done: reorder blocks by drag on desktop and by the block menu on phone', async ({ page, request }, info) => {
+test('Done: reorder blocks by drag on desktop and by the block menu on phone @both @smoke', async ({ page, request }, info) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		notes: [{ title: 'Reihenfolge', content: { type: 'doc', content: [paragraph('Eins'), paragraph('Zwei'), paragraph('Drei')] } }]
@@ -162,7 +163,7 @@ test('Done: reorder blocks by drag on desktop and by the block menu on phone', a
 	expect(content.content?.map((n) => n.content?.[0]?.text)).toEqual(['Drei', 'Eins', 'Zwei']);
 });
 
-test('Done: file the note in a nested folder, tag it and pin it', async ({ page, request }) => {
+test('Done: file the note in a nested folder, tag it and pin it @smoke', async ({ page, request }) => {
 	await reset(request);
 	const { folders, notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }],
@@ -189,7 +190,7 @@ test('Done: file the note in a nested folder, tag it and pin it', async ({ page,
 	await expect(page.getByRole('region', { name: 'Pinned' }).getByRole('link', { name: 'Packliste' })).toBeVisible();
 });
 
-test('Done: find the note with Cmd/Ctrl+K by a word from its body', async ({ page, request }) => {
+test('Done: find the note with Cmd/Ctrl+K by a word from its body @smoke', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		notes: [
@@ -211,7 +212,7 @@ test('Done: find the note with Cmd/Ctrl+K by a word from its body', async ({ pag
 	await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Packliste');
 });
 
-test('Done: delete the note and a folder, each after a confirmation', async ({ page, request }, info) => {
+test('Done: delete the note and a folder, each after a confirmation @both @smoke', async ({ page, request }, info) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }],
@@ -245,7 +246,7 @@ test('Done: delete the note and a folder, each after a confirmation', async ({ p
 	expect((await counts(request)).notes).toBe(0);
 });
 
-test('Done: reloading shows everything exactly as left', async ({ page, request }) => {
+test('Done: reloading shows everything exactly as left @smoke', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }] });
 	await calm(page);

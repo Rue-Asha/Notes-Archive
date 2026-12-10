@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, folderLink, isDesktop, open, reset, seed, treeScope } from './helpers.ts';
 
-test('Scenario: Empty tree offers New folder', async ({ page, request }, info) => {
+test('Scenario: Empty tree offers New folder @both', async ({ page, request }, info) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');
@@ -11,8 +11,7 @@ test('Scenario: Empty tree offers New folder', async ({ page, request }, info) =
 	await expect(tree.getByRole('button', { name: 'New folder' })).toBeVisible();
 });
 
-test('Long folder names wrap on the Folders page', async ({ page, request }, info) => {
-	test.skip(isDesktop(info), 'the focus tree has its own long-name and deep-path scenarios (tree-focus)');
+test('Long folder names wrap on the Folders page @phone', async ({ page, request }, info) => {
 	const name = 'Eine sehr lange Ordnerbezeichnung die garantiert nicht in eine schmale Zeile passt und deshalb umbricht';
 	await reset(request);
 	await seed(request, { folders: [{ name }] });
@@ -26,7 +25,7 @@ test('Long folder names wrap on the Folders page', async ({ page, request }, inf
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('Scenario: A multi-line title shows on one line in the tree', async ({ page, request }, info) => {
+test('Scenario: A multi-line title shows on one line in the tree @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Reise\n\nPlan', folder: 0 }] });
 	await calm(page);

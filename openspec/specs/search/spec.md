@@ -67,7 +67,7 @@ After a failed search the palette SHALL forget the term it had answered before, 
 #### Scenario: Typing back to an answered term after a failure does not claim there are no matches
 - **WHEN** "beta" answered, "betax" fails, and "beta" is typed again with its answer pending
 - **THEN** no hit and no "No notes match" shows until the answer arrives
-- **proof:** e2e
+- **proof:** component
 
 ### Requirement: Search page
 `/search?q=…` SHALL list the results of the query as note cards with snippets, with folder (including sub-folders) and tag filters that combine and are reflected in the URL; filters without a query SHALL list all notes matching the filters.

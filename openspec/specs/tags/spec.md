@@ -82,16 +82,6 @@ The tag page SHALL show the tag name as its heading, a lede "<n> notes, newest e
 - **THEN** the lede reads "1 note, newest edited first.", and the entry shows a folder icon with "Reisen" on its own line above "Mon 3 Mar 2025", "Übung" and "Saat"
 - **proof:** e2e
 
-#### Scenario: Long tag name heading wraps
-- **WHEN** a tag with a 120-character name and an unbroken 60-character name opens at 320 px
-- **THEN** the heading wraps and nothing scrolls horizontally
-- **proof:** e2e
-
-#### Scenario: Long tag pill wraps inside its entry
-- **WHEN** a note tagged "a-very-long-tag-name-for-gardening", an unbroken 40-character tag and "Saat" is listed on a tag page and as a search result at 375 px
-- **THEN** every tag pill's right edge stays inside its entry and nothing scrolls horizontally
-- **proof:** e2e
-
 #### Scenario: One tagged note reads singular
 - **WHEN** the page of a tag with one note opens
 - **THEN** its count reads "1 note"

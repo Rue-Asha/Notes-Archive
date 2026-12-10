@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 const field = (page: import('@playwright/test').Page) => page.getByRole('textbox', { name: 'Title' });
@@ -115,8 +115,7 @@ test('Scenario: Pasted CRLF text keeps its line breaks', async ({ page, request 
 	expect((await storedNote(request, notes[0]))!.title).toBe('Eins\nZwei');
 });
 
-test('Scenario: Many short title lines stay in the column', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the twelve lines are typed at 375 px');
+test('Scenario: Many short title lines stay in the column @phone', async ({ page, request }) => {
 	await page.setViewportSize({ width: 375, height: 800 });
 	await untitled(page, request);
 	const title = field(page);

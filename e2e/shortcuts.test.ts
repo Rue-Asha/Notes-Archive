@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
@@ -109,8 +110,7 @@ test('Scenario: Typing in the editor runs no animations', async ({ page, request
 	expect(running).toEqual([]);
 });
 
-test('Scenario: Note column is capped and centred on wide screens', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'wide viewports run on desktop');
+test('Scenario: Note column is capped and centred on wide screens', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Breit', body: 'Ein Absatz. '.repeat(80) }] });
 	await calm(page);
@@ -154,8 +154,7 @@ test('Scenario: Note column is capped and centred on wide screens', async ({ pag
 	expect(Math.abs(box.x + box.width / 2 - (left + right) / 2)).toBeLessThanOrEqual(2);
 });
 
-test('Scenario: Note column widens at 1100 px and fills the content area at 1280', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'wide viewports run on desktop');
+test('Scenario: Note column widens at 1100 px and fills the content area at 1280', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Breit', body: 'Ein Absatz. '.repeat(80) }] });
 	await calm(page);

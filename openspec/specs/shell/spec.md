@@ -215,10 +215,15 @@ In the touch posture (below 1024 px) the app SHALL show a `navigation` landmark 
 - **THEN** the bar is hidden, inert and `aria-hidden` while focused and back, focusable, after the blur
 - **proof:** e2e
 
-#### Scenario: Bar fits 320 px with safe areas
-- **WHEN** any app page opens at 320×640 with a bottom safe-area inset
-- **THEN** all four controls are fully visible, at least 24 px, not overlapping, above the inset, and the page does not scroll horizontally
-- **proof:** e2e
+#### Scenario: Bar fits 320 px
+- **WHEN** any core page opens at 320 px wide, where the touch posture shows the bar on either project
+- **THEN** no box of the bar or the page runs past the right edge and the page does not scroll sideways
+- **proof:** e2e ("Scenario: No horizontal page scroll from 320 to 1920 @nightly")
+
+#### Scenario: Bar respects the safe-area insets
+- **WHEN** the phone has a notch or a home indicator
+- **THEN** the bar keeps clear of the inset areas
+- **proof:** manual (Playwright cannot set `env(safe-area-inset-*)`; real hardware)
 
 #### Scenario: Bar stays out of the soft keyboard
 - **WHEN** Rue types a note on her phone
@@ -269,7 +274,7 @@ Dialogs, menus and choosers (delete confirm, Move to chooser, icon picker, cover
 #### Scenario: Modal dialog traps focus and returns it
 - **WHEN** a delete confirm is open and Tab is pressed repeatedly, then Escape
 - **THEN** focus cycles inside the dialog, Escape cancels, and focus returns to the control that opened it
-- **proof:** e2e
+- **proof:** component
 
 #### Scenario: Outside click cancels a menu or dialog
 - **WHEN** a note menu and then a delete confirm are open and the page outside them is clicked
@@ -280,12 +285,13 @@ Dialogs, menus and choosers (delete confirm, Move to chooser, icon picker, cover
 Notes' toast host SHALL use the fingerprint toast primitive's markup and styles (an inverse card with the message, an error mark and a dismiss button) with Notes' own timing and queue instead of the primitive's: every toast, errors included, SHALL be announced as a polite status and stay about 4 s, and a toast raised right before a redirect SHALL survive onto the next page (decided 2026-11-16).
 
 #### Scenario: Toast is a polite status for about four seconds
-- **WHEN** a cover upload is refused
-- **THEN** a toast appears inside a polite status region and is gone after about 4 s
-- **proof:** e2e
+- **WHEN** a toast is raised
+- **THEN** it appears inside a polite status region and is gone after about 4 s
+- **proof:** component
 
 #### Scenario: Toast survives a redirect
 - **WHEN** an action raises a toast and then navigates to another page
 - **THEN** the toast is visible on the new page
 - **proof:** e2e
+- **proof:** component
 

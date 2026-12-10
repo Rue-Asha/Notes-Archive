@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
@@ -73,8 +74,7 @@ test('Scenario: Nested lists and toggles inside toggles work', async ({ page, re
 	expect(inner[1].content![0].content![0].text).toBe('Innen');
 });
 
-test('Scenario: Dragging a toggle moves its content', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'drag is desktop only');
+test('Scenario: Dragging a toggle moves its content', async ({ page, request }) => {
 	await reset(request);
 	const content: JSONContent = { type: 'doc', content: [details('Block', [text('Erste Zeile'), text('Zweite Zeile')]), text('Eins'), text('Zwei')] };
 	const { notes } = await seed(request, { notes: [{ title: 'Ziehen', content }] });

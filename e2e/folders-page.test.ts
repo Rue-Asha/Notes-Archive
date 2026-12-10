@@ -1,13 +1,9 @@
-import { expect, test } from '@playwright/test';
-import { bottomBar, calm, folderOrder, isDesktop, open, reset, seed, sidebar } from './helpers.ts';
-
-const DAY = 86_400_000;
-const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+import { expect, test } from './fixtures.ts';
+import { ago, bottomBar, calm, folderOrder, isDesktop, open, reset, seed, sidebar } from './helpers.ts';
 
 const list = (page: import('@playwright/test').Page) => page.getByRole('main').getByRole('list', { name: 'Folders' });
 
-test('Scenario: Folders page lists top-level folders with counts, then tags', async ({ page, request }, info) => {
-	test.skip(isDesktop(info), 'phone page');
+test('Scenario: Folders page lists top-level folders with counts, then tags @phone', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Garten' }],
@@ -42,8 +38,7 @@ test('Scenario: Folders page lists top-level folders with counts, then tags', as
 	expect(follows).toBe(true);
 });
 
-test('Scenario: Folders pill opens the Folders page', async ({ page, request }, info) => {
-	test.skip(isDesktop(info), 'the Bottom bar only exists below 1024 px');
+test('Scenario: Folders pill opens the Folders page @phone', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');
@@ -63,7 +58,7 @@ test('Scenario: No folders shows No folders yet', async ({ page, request }) => {
 	await expect(main.getByRole('button', { name: 'New folder' })).toBeVisible();
 });
 
-test('Scenario: New folder from the Folders page', async ({ page, request }, info) => {
+test('Scenario: New folder from the Folders page @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }] });
 	await calm(page);
@@ -75,8 +70,7 @@ test('Scenario: New folder from the Folders page', async ({ page, request }, inf
 	if (isDesktop(info)) await expect(sidebar(page).getByRole('link', { name: 'Untitled folder', exact: true })).toBeVisible();
 });
 
-test('Scenario: Desktop Folders page shows the tree at the top level', async ({ page, request }, info) => {
-	test.skip(!isDesktop(info), 'desktop page');
+test('Scenario: Desktop Folders page shows the tree at the top level', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }] });
 	await calm(page);
@@ -87,8 +81,7 @@ test('Scenario: Desktop Folders page shows the tree at the top level', async ({ 
 	await expect(sidebar(page).getByRole('navigation', { name: 'Path' })).toHaveCount(0);
 });
 
-test('Scenario: Tags follow the folders on the phone', async ({ page, request }, info) => {
-	test.skip(isDesktop(info), 'phone page');
+test('Scenario: Tags follow the folders on the phone @phone', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, {
 		folders: [{ name: 'Reisen' }],
@@ -106,8 +99,7 @@ test('Scenario: Tags follow the folders on the phone', async ({ page, request },
 	await expect(page.getByRole('main').getByRole('region', { name: 'Tags' })).toHaveCount(1);
 });
 
-test('Scenario: Sort picker on the phone lives on the Folders page', async ({ page, request }, info) => {
-	test.skip(isDesktop(info), 'phone page');
+test('Scenario: Sort picker on the phone lives on the Folders page @phone', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Alpha', createdAt: ago(3) }, { name: 'Zulu', createdAt: ago(1) }, { name: 'Mike', createdAt: ago(2) }] });
 	await calm(page);

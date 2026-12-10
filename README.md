@@ -19,13 +19,23 @@ with the test flag: start it with `NOTES_ARCHIVE_TEST=1 npm run dev`.
 ## Checks
 
 ```sh
-npm run proof        # typecheck, build, unit tests
+npm run proof        # typecheck, build, unit and component tests
 npm run proof:full   # proof + Playwright e2e on phone and desktop viewports
 npm run package      # build, then dist/notes-archive-<version>.tgz + .sha256
 ```
 
-`proof:full` serves the production build on `$PORT` (default 4173) with a throwaway database at
-`.e2e/$PORT.db`, so several runs on different ports don't interfere.
+Every Playwright worker serves the production build on its own port, `$PORT` (default 4173) plus the worker's index,
+with a throwaway database at `.e2e/<port>.db`, so a run takes `$PORT` up to `$PORT` plus the worker count minus one, and
+several runs on different ports don't interfere. A test runs on desktop unless its title carries `@phone` (phone only)
+or `@both`; `@smoke` marks the critical journeys and `@nightly` the long width matrices. The PR gate skips `@nightly`;
+the nightly workflow and a local `proof:full` run everything.
+
+Coverage is measured by hand and is not part of CI:
+
+```sh
+npm run coverage                        # unit and component tests -> coverage/
+npm run coverage:e2e -- e2e/<file>      # Playwright tests -> coverage-e2e/
+```
 
 ## Configuration
 
@@ -51,4 +61,4 @@ Copy `data/notes-archive.db` on the host before the first start of 0.2.0: migrat
 
 Bump `version` in `package.json`, merge to `main`, then push the tag `vX.Y.Z` that matches it. The release workflow
 publishes the tarball built by the CI run on that commit, with its checksum and a build attestation, and opens a pin-bump
-PR in `Rue-Asha/Homelab-Managment`.
+PR in `Rue-Asha/Homelab-Managment`. The steps, the checks and the runner setup are in [docs/release.md](docs/release.md).

@@ -45,6 +45,29 @@ export const calm = (page: Page): Promise<void> => page.emulateMedia({ reducedMo
 
 export const photo = (name: string): string => resolve('fixtures/mockups', name);
 
+const DAY = 86_400_000;
+
+// A seed timestamp `days` before now (fractions work: ago(2 / 24) is two hours ago).
+export const ago = (days: number): string => new Date(new Date().getTime() - days * DAY).toISOString();
+
+// A check that something does not happen: `check()` must hold on every look across a window of `ms` (one look every
+// 50 ms), and the first look where it does not fails the test.
+export async function stays(check: () => Promise<boolean>, ms: number, message = 'held for the whole window'): Promise<void> {
+	const window = Math.max(1, Math.ceil(ms / 50));
+	let looks = 0;
+	let broken = false;
+	await expect
+		.poll(
+			async () => {
+				if (!(await check())) broken = true;
+				return broken || ++looks >= window ? 'done' : 'watching';
+			},
+			{ intervals: [50], timeout: ms + 10_000 }
+		)
+		.toBe('done');
+	expect(broken, message).toBe(false);
+}
+
 // Writes queue up behind the one in flight, so a reload before the last response lands drops the rest.
 // Call before opening the page; await settled() before every reload.
 export function watchSaves(page: Page): { settled(): Promise<void> } {

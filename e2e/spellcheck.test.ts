@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { editor, open, reset, seed, calm } from './helpers.ts';
 
 test('Scenario: Native spellcheck and autocorrect stay off where text is typed', async ({ page, request }) => {

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 import { png } from './media-helpers.ts';
 

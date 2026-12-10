@@ -1,9 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, storedNote } from './helpers.ts';
-
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'desktop', 'the sidebar only exists from 1024 px');
-});
 
 test('Tree rail: the unfolded sidebar holds Home, Search, New note and Folders', async ({ page, request }) => {
 	await reset(request);

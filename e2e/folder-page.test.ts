@@ -1,8 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { calm, counts, isDesktop, open, photo, reset, seed, sidebar } from './helpers.ts';
-
-const DAY = 86_400_000;
-const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { ago, calm, counts, isDesktop, open, photo, reset, seed, sidebar } from './helpers.ts';
 
 const main = (page: Page) => page.getByRole('main');
 const cover = (page: Page) => main(page).locator('[data-cover] img');
@@ -90,19 +88,6 @@ test('Scenario: Cover menu adds, changes and removes the cover', async ({ page, 
 	expect((await counts(request)).images).toBe(0);
 });
 
-test('Scenario: Cover upload failure shows a toast', async ({ page, request }) => {
-	await reset(request);
-	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0, cover: true }] });
-	await calm(page);
-	await open(page, `/folders/${folders[1]}`);
-	const kept = await cover(page).getAttribute('src');
-	await page.route('**/api/folders/*/cover', (route) => (route.request().method() === 'PUT' ? route.fulfill({ status: 500, body: 'nope' }) : route.continue()));
-
-	await main(page).locator('input[type=file]').setInputFiles(photo('lake-greek.jpg'));
-	await expect(page.getByRole('status').filter({ hasText: "Couldn't upload — try again" })).toBeVisible();
-	await expect(cover(page)).toHaveAttribute('src', kept!);
-});
-
 test('Scenario: Folder counts read singular', async ({ page, request }) => {
 	await reset(request);
 	const { folders } = await seed(request, {
@@ -116,7 +101,7 @@ test('Scenario: Folder counts read singular', async ({ page, request }) => {
 	await expect(folderRows(page).getByRole('link', { name: /Japan/ })).toContainText('1 note');
 });
 
-test('Scenario: New folder appears without reload', async ({ page, request }, info) => {
+test('Scenario: New folder appears without reload @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }], notes: [{ title: 'Tempel', folder: 0 }] });
 	await calm(page);
@@ -132,7 +117,7 @@ test('Scenario: New folder appears without reload', async ({ page, request }, in
 	if (isDesktop(info)) await expect(sidebar(page).getByRole('link', { name: 'Untitled folder', exact: true })).toBeVisible();
 });
 
-test('Scenario: Folder menu offers Rename, Move to and Delete', async ({ page, request }, info) => {
+test('Scenario: Folder menu offers Rename, Move to and Delete @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }] });
 	await calm(page);
@@ -151,7 +136,7 @@ test('Scenario: Folder menu offers Rename, Move to and Delete', async ({ page, r
 	if (isDesktop(info)) await expect(sidebar(page).getByRole('button', { name: 'Nippon menu' })).toBeVisible();
 });
 
-test('Scenario: Long folder names wrap on the folder page', async ({ page, request }) => {
+test('Scenario: Long folder names wrap on the folder page @phone', async ({ page, request }) => {
 	await reset(request);
 	const long = 'Ein sehr langer Ordnername der garantiert umbrechen muss weil er weit mehr als einhundert Zeichen enthält und trotzdem lesbar bleibt';
 	const unbroken = 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzenfabrikation1234';

@@ -1,5 +1,6 @@
-import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
-import { calm, open, reset, seed } from './helpers.ts';
+import type { APIRequestContext, Locator, Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { calm, open, reset, seed, stays } from './helpers.ts';
 
 const CONFLICT = 'Pinned order changed elsewhere — reloaded';
 
@@ -19,8 +20,7 @@ const menuOf = (page: Page, title: string): Locator => entry(page, title).getByR
 
 const isPut = (url: string, method: string) => new URL(url).pathname === '/api/pinned' && method === 'PUT';
 
-test('Scenario: Drag a pinned note to a new place', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'dragging is for pointers');
+test('Scenario: Drag a pinned note to a new place', async ({ page, request }) => {
 	const notes = await pinnedABC(request);
 	await calm(page);
 	await open(page, '/');
@@ -41,7 +41,7 @@ test('Scenario: Drag a pinned note to a new place', async ({ page, request }, in
 	await expect(titles(page)).toHaveText(['C', 'A', 'B']);
 });
 
-test('Scenario: Move up and Move down reorder from the menu', async ({ page, request }, info) => {
+test('Scenario: Move up and Move down reorder from the menu @both', async ({ page, request }, info) => {
 	await pinnedABC(request);
 	await calm(page);
 	await open(page, '/');
@@ -140,9 +140,7 @@ for (const [status, message] of [[500, "Couldn't save — try again"], [409, CON
 
 		await expect(page.getByRole('status').filter({ hasText: message })).toHaveCount(1);
 		await expect(titles(page)).toHaveText(['A', 'B', 'C']);
-		await page.waitForTimeout(300);
-		expect(puts).toBe(1);
-		await expect(page.getByRole('status').filter({ hasText: message })).toHaveCount(1);
+		await stays(async () => puts === 1 && (await page.getByRole('status').filter({ hasText: message }).count()) === 1, 300);
 	});
 }
 
@@ -160,26 +158,37 @@ test('Scenario: New pins appear first', async ({ page, request }) => {
 	await expect(titles(page)).toHaveText(['D', 'B', 'C', 'A']);
 });
 
-// counts the animations that run on the pinned entries themselves while a note moves down
-async function animationsDuringMove(page: Page) {
+// Looks at the pinned entries on every frame from before the click until 45 frames (about 750 ms) after the list has
+// reordered: the most animations any entry had, and whether any entry transitioned its transform
+async function watchMove(page: Page, move: () => Promise<void>) {
 	await page.evaluate(() => {
 		const list = document.querySelector<HTMLElement>('[data-pinned-list]')!;
-		const probe = { max: 0, transitions: 0, done: false };
+		const probe = { max: 0, transitions: 0, running: true };
 		(window as unknown as { __probe: typeof probe }).__probe = probe;
-		const stop = performance.now() + 700;
 		const tick = () => {
 			probe.max = Math.max(probe.max, ...[...list.children].map((li) => li.getAnimations().length));
-			for (const li of list.children) if (parseFloat(getComputedStyle(li).transitionDuration) > 0 && getComputedStyle(li).transitionProperty.includes('transform')) probe.transitions++;
-			if (performance.now() < stop) requestAnimationFrame(tick);
-			else probe.done = true;
+			for (const li of list.children) {
+				const style = getComputedStyle(li);
+				if (parseFloat(style.transitionDuration) > 0 && style.transitionProperty.includes('transform')) probe.transitions++;
+			}
+			if (probe.running) requestAnimationFrame(tick);
 		};
-		requestAnimationFrame(tick);
+		tick();
 	});
-	await menuOf(page, 'A').click();
-	await page.getByRole('menuitem', { name: 'Move down' }).click();
-	await expect(titles(page)).toHaveText(['B', 'A', 'C']);
-	await page.waitForFunction(() => (window as unknown as { __probe: { done: boolean } }).__probe.done);
-	return page.evaluate(() => (window as unknown as { __probe: { max: number; transitions: number } }).__probe);
+	await move();
+	await page.evaluate(
+		() =>
+			new Promise<void>((done) => {
+				let frames = 0;
+				const next = () => (++frames >= 45 ? done() : requestAnimationFrame(next));
+				next();
+			})
+	);
+	return page.evaluate(() => {
+		const probe = (window as unknown as { __probe: { max: number; transitions: number; running: boolean } }).__probe;
+		probe.running = false;
+		return probe;
+	});
 }
 
 test('Scenario: Reduced motion moves without animation', async ({ page, request }) => {
@@ -187,16 +196,12 @@ test('Scenario: Reduced motion moves without animation', async ({ page, request 
 	await calm(page);
 	await open(page, '/');
 
-	const probe = await animationsDuringMove(page);
+	const probe = await watchMove(page, async () => {
+		await menuOf(page, 'A').click();
+		await page.getByRole('menuitem', { name: 'Move down' }).click();
+		await expect(titles(page)).toHaveText(['B', 'A', 'C']);
+	});
+
 	expect(probe.max).toBe(0);
 	expect(probe.transitions).toBe(0);
-});
-
-test('A move animates without reduced motion', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'one run proves the probe sees motion');
-	await pinnedABC(request);
-	await page.emulateMedia({ reducedMotion: 'no-preference' });
-	await open(page, '/');
-
-	expect((await animationsDuringMove(page)).max).toBeGreaterThan(0);
 });

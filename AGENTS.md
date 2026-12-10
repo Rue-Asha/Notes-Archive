@@ -17,18 +17,27 @@ editorial look with frosted glass. SvelteKit 3 + Svelte 5 + Vite + TypeScript, a
 SvelteKit 3: there is no `svelte.config.js` (config lives in `vite.config.ts`), and `$lib` is replaced by `#lib/...`
 imports with the `.ts` extension (package.json `imports`).
 
-`proof` = svelte-check (`--fail-on-warnings`), build, vitest. `proof:full` adds Playwright (projects `phone` 390×844
-touch, `desktop` 1280×800, `workers: 1`) against `node build` on `$PORT` (default 4173) with
-`DATABASE_PATH=.e2e/$PORT.db`, removed before each run, and `NOTES_ARCHIVE_TEST=1` so the `/__test/*` routes answer.
-`MOCKUP_PHOTOS_DIR` points at `fixtures/mockups`. Every e2e test that touches data starts with the reset helper and
-seeds what it needs, and waits for `html[data-hydrated]` before interacting. The server runs behind a proxy: without
-`PROTOCOL_HEADER` (or `ORIGIN`) Kit's CSRF check rejects form posts and DELETEs over plain http; e2e sends
-`x-forwarded-proto: http` for that reason, and `BODY_SIZE_LIMIT=17M` lets 16 MB uploads through. A test that reloads
-right after typing awaits `watchSaves` `settled()` first. Tests that don't exercise motion call `calm(page)` (reduced
-motion) so transitions can't make them flaky; navigation tests use `clientNav`. Unit tests live next to the code as
-`src/**/*.test.ts` (plus `scripts/*.test.ts`); `scripts/server.test.ts` spawns the built server, so `build/` must exist
-(`proof` builds before it tests). An e2e test that sets its own viewport or only uses `request` runs in one project
-(`test.skip(info.project.name !== …)`); everything else runs in both.
+`proof` = svelte-check (`--fail-on-warnings`), build, vitest, which runs two projects: `unit` (node) and the `component` project (`src/**/*.component.test.ts`, Svelte components rendered in Chromium through `vitest-browser-svelte`, `$app/*` mocked in `src/lib/testing/component.ts`). `proof:full` adds Playwright. A test runs in the `desktop`
+project (1280×800) unless its title carries `@phone` (the `phone` project, 390×844 touch) or `@both` (both); a test that
+reads the project name, `isMobile` or `hasTouch`, or calls `isDesktop`, `treeScope` or `openFolderMenu`, carries one of
+the two (`scripts/e2e-tags.test.ts` guards it), and no test skips by project. Two more title tags sort tests by cost: `@smoke` marks the critical journeys (`e2e/journey.test.ts`) and the paste-an-image test that needs sharp from the tarball, `@nightly` marks a size matrix of four or more viewports (a test carries one of the two, never both). The PR gate runs everything except `@nightly`; `.github/workflows/nightly.yml` runs every test daily, and a red run shows only in the Actions tab with its report and traces. A test that sets its own viewport follows
+it (≤ 430 px wide is `@phone`); a `request`-only test stays on desktop. Every Playwright worker starts its own
+`node build` through the worker fixture in `e2e/fixtures.ts` (every e2e file imports `test` from `./fixtures.ts`): port
+`$PORT` (default 4173) plus the worker's index (`PORT+workerIndex`), `DATABASE_PATH=.e2e/<port>.db` with that file's
+`-wal`/`-shm` removed first, and `/healthz` polled before the first test, so a run occupies `$PORT … $PORT + workers − 1`
+and a reset only empties its own worker's database. There are 3 workers in CI and 2 locally; CI sets `retries: 1` (a
+test green on its retry is flaky, not red) and keeps traces (`trace: 'retain-on-failure'`). The worker server gets
+`NOTES_ARCHIVE_TEST=1` so the `/__test/*` routes answer, `MOCKUP_PHOTOS_DIR` pointing at `fixtures/mockups`, and with
+`E2E_APP_DIR` set (CI: the unpacked tarball) it serves that dir's build instead. Every e2e test that touches data starts
+with the reset helper and seeds what it needs (seed timestamps from `ago(days)` in `helpers.ts`), and waits for
+`html[data-hydrated]` before interacting. A check that something does not happen uses `stays(check, ms)`, which
+watches an explicit window. The server runs behind a proxy: without `PROTOCOL_HEADER` (or `ORIGIN`) Kit's CSRF check
+rejects form posts and DELETEs over plain http; e2e sends `x-forwarded-proto: http` for that reason, and
+`BODY_SIZE_LIMIT=17M` lets 16 MB uploads through. A test that reloads right after typing awaits `watchSaves`
+`settled()` first. Tests that don't exercise motion call `calm(page)` (reduced motion) so transitions can't make them
+flaky; navigation tests use `clientNav`. Unit tests live next to the code as `src/**/*.test.ts` (plus
+`scripts/*.test.ts`); `scripts/server.test.ts` spawns the built server, so `build/` must exist (`proof` builds before
+it tests). `npm run coverage` writes `coverage/` for the unit and component tests, `npm run coverage:e2e -- <e2e files>` writes `coverage-e2e/` for Playwright runs, and `node scripts/coverage-diff.mjs <e2e.json> <unit.json>` lists the lines the first covers and the second does not; none of them runs in CI.
 
 ## Tickets
 
@@ -44,6 +53,7 @@ Tickets for this repo follow the contract in [Rue-Asha/.github](https://github.c
 - Before changing media, read openspec/specs/media/spec.md.
 - Before changing motion, read openspec/specs/motion/spec.md.
 - Before changing notes, read openspec/specs/notes/spec.md.
+- Before changing release, read openspec/specs/release/spec.md.
 - Before changing search, read openspec/specs/search/spec.md.
 - Before changing shell, read openspec/specs/shell/spec.md.
 - Before changing tags, read openspec/specs/tags/spec.md.
@@ -55,6 +65,8 @@ Tickets for this repo follow the contract in [Rue-Asha/.github](https://github.c
 - **Screen class names in app code** → avoid `.stage` and `.stage-photo`. (weil: they collide with vendored layout.css `.stage::after` veil and wash out the shots) [2026-11-17 · redesign]
 - **Screenshots/targeted e2e by a builder** → Playwright MCP has no Chrome here: shoot with the repo's playwright chromium, and run `npm run build` first with `NOTES_ARCHIVE_TEST=1` on the dev server. (weil: webServer serves the existing `node build`, so a 'fails without the fix' check ran against a stale build) [2026-11-17 · redesign]
 - **Scroll-position regression over the sticky dock** → tap coordinates (`touchscreen.tap`), never `locator.click()`. (weil: click scrolls the page itself, measuring Playwright not the app) [2026-11-17 · redesign]
+- **Free-port check in a brief or script** → anchor the port, e.g. `ss -ltn | rg ":486[0-9]\s"`. (weil: a bare `:4860` also matched tailscale port 48606) [2026-12-10 · ci-test-overhaul]
+- **`graphify query` in a planner or explorer unit** → restore `graphify-out/cache/last_query_stamp` or leave it for the last unit's `graphify update`, never commit it. (weil: the query rewrites the cache and it showed up as a modified file) [2026-12-10 · ci-test-overhaul]
 
 ## Design fingerprint
 

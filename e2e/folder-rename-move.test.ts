@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, folderLink, isDesktop, open, openFolderMenu, reset, seed, treeScope } from './helpers.ts';
 
 async function storedFolder(page: Page, id: number) {
@@ -10,7 +11,7 @@ async function storedFolder(page: Page, id: number) {
 const named = async (page: Page, info: { project: { name: string } }, name: string) =>
 	isDesktop(info) ? expect(folderLink(await treeScope(page, info), name)).toBeVisible() : expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(name);
 
-test('Scenario: Rename a folder inline in the tree', async ({ page, request }, info) => {
+test('Scenario: Rename a folder inline in the tree @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Archiv' }] });
 	await calm(page);
@@ -29,7 +30,7 @@ test('Scenario: Rename a folder inline in the tree', async ({ page, request }, i
 	expect((await storedFolder(page, folders[0])).name).toBe('Archiv 2026');
 });
 
-test('Escape cancels a rename', async ({ page, request }, info) => {
+test('Escape cancels a rename @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Archiv' }] });
 	await calm(page);
@@ -46,7 +47,7 @@ test('Escape cancels a rename', async ({ page, request }, info) => {
 	expect((await storedFolder(page, folders[0])).name).toBe('Archiv');
 });
 
-test('A blank name becomes Untitled folder', async ({ page, request }, info) => {
+test('A blank name becomes Untitled folder @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Archiv' }] });
 	await calm(page);
@@ -62,7 +63,7 @@ test('A blank name becomes Untitled folder', async ({ page, request }, info) => 
 	expect((await storedFolder(page, folders[0])).name).toBe('Untitled folder');
 });
 
-test('Scenario: Move a folder with Move to', async ({ page, request }, info) => {
+test('Scenario: Move a folder with Move to @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }] });
 	await calm(page);
@@ -97,7 +98,7 @@ test('Scenario: Move a folder with Move to', async ({ page, request }, info) => 
 	}
 });
 
-test('Scenario: Move to excludes the folder and its descendants', async ({ page, request }, info) => {
+test('Scenario: Move to excludes the folder and its descendants @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }, { name: 'Essen' }]

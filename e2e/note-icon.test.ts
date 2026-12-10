@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 const picker = (page: Page) => page.getByRole('dialog', { name: 'Choose an emoji' });
@@ -28,8 +29,7 @@ test('Scenario: Pick, change and remove the note icon', async ({ page, request }
 	}
 });
 
-test('Scenario: Emoji picker is usable on phone', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'phone layout of the picker');
+test('Scenario: Emoji picker is usable on phone @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Lesen' }] });
 	await calm(page);

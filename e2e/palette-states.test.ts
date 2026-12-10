@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { bottomBar, calm, open, reset, seed } from './helpers.ts';
 
 const palette = (page: Page) => page.getByRole('dialog', { name: 'Search' });
@@ -43,8 +44,7 @@ test('Scenario: Typing shows at most eight highlighted hits', async ({ page, req
 	await expect(palette(page).getByRole('option', { name: /See all results/ })).toHaveCount(1);
 });
 
-test('Scenario: Back closes the palette on touch', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the history entry is the touch posture');
+test('Scenario: Back closes the palette on touch @phone', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');

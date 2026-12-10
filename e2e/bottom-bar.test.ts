@@ -1,11 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote } from './helpers.ts';
 
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'phone', 'the bottom bar only exists below 1024 px');
-});
-
-test('Scenario: Phone bar shows three pills and New note', async ({ page, request }) => {
+test('Scenario: Phone bar shows three pills and New note @phone', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');
@@ -20,7 +16,7 @@ test('Scenario: Phone bar shows three pills and New note', async ({ page, reques
 	await expect(page.getByRole('navigation', { name: 'Sidebar' })).toBeHidden();
 });
 
-test('Scenario: Current section is marked', async ({ page, request }) => {
+test('Scenario: Current section is marked @phone', async ({ page, request }) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }] });
 	await calm(page);
@@ -37,7 +33,7 @@ test('Scenario: Current section is marked', async ({ page, request }) => {
 	expect(await current()).toEqual(['Search']);
 });
 
-test('Scenario: Bar hides while the editor has focus', async ({ page, request }) => {
+test('Scenario: Bar hides while the editor has focus @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Garten', body: 'Beete umgraben' }] });
 	await calm(page);
@@ -60,42 +56,7 @@ test('Scenario: Bar hides while the editor has focus', async ({ page, request })
 	await expect(bar.getByRole('link', { name: 'Home' })).toBeFocused();
 });
 
-test('Scenario: Bar fits 320 px with safe areas', async ({ page, request }) => {
-	await reset(request);
-	await calm(page);
-	await page.setViewportSize({ width: 320, height: 640 });
-	await open(page, '/');
-
-	const bar = page.getByRole('navigation', { name: 'Bottom bar' });
-	const controls = [
-		bar.getByRole('link', { name: 'Home' }),
-		bar.getByRole('link', { name: 'Folders' }),
-		bar.getByRole('button', { name: 'Search' }),
-		bar.getByRole('button', { name: 'New note' })
-	];
-	const boxes = [];
-	for (const c of controls) {
-		await expect(c).toBeVisible();
-		const box = (await c.boundingBox())!;
-		expect(box.width).toBeGreaterThanOrEqual(24);
-		expect(box.height).toBeGreaterThanOrEqual(24);
-		expect(box.x).toBeGreaterThanOrEqual(0);
-		expect(box.x + box.width).toBeLessThanOrEqual(320);
-		expect(box.y + box.height).toBeLessThanOrEqual(640);
-		boxes.push(box);
-	}
-	for (let i = 0; i < boxes.length; i++) {
-		for (let j = i + 1; j < boxes.length; j++) {
-			const a = boxes[i]!;
-			const b = boxes[j]!;
-			const apart = a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5 || a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5;
-			expect(apart, `control ${i} overlaps control ${j}`).toBe(true);
-		}
-	}
-	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
-test('Scenario: New note from the sidebar or bottom bar opens a root note (bottom bar)', async ({ page, request }) => {
+test('Scenario: New note from the sidebar or bottom bar opens a root note (bottom bar) @phone', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');

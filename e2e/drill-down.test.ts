@@ -1,9 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { calm, isDesktop, open, reset, seed } from './helpers.ts';
-
-test.beforeEach(({}, info) => {
-	test.skip(isDesktop(info), 'phone drill-down');
-});
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { calm, open, reset, seed } from './helpers.ts';
 
 const main = (page: Page) => page.getByRole('main');
 const back = (page: Page) => main(page).getByRole('navigation', { name: 'Back' }).getByRole('link');
@@ -21,7 +18,7 @@ async function reisen(request: Parameters<typeof reset>[0]) {
 	});
 }
 
-test('Scenario: Each level is its own page', async ({ page, request }) => {
+test('Scenario: Each level is its own page @phone', async ({ page, request }) => {
 	const { folders } = await reisen(request);
 	await calm(page);
 	await open(page, '/folders');
@@ -39,7 +36,7 @@ test('Scenario: Each level is its own page', async ({ page, request }) => {
 	await expect(main(page).getByRole('list', { name: 'Notes' }).getByRole('link', { name: /Tempel/ })).toBeVisible();
 });
 
-test('Scenario: Back goes up a level', async ({ page, request }) => {
+test('Scenario: Back goes up a level @phone', async ({ page, request }) => {
 	const { folders } = await reisen(request);
 	await calm(page);
 	await open(page, `/folders/${folders[0]}`);
@@ -60,7 +57,7 @@ test('Scenario: Back goes up a level', async ({ page, request }) => {
 	await page.waitForURL((url) => url.pathname === '/folders');
 });
 
-test('Scenario: Deep levels stay readable', async ({ page, request }) => {
+test('Scenario: Deep levels stay readable @phone', async ({ page, request }) => {
 	await reset(request);
 	const long = 'Ein außergewöhnlich langer Ordnername '.repeat(4).slice(0, 120);
 	const names = Array.from({ length: 12 }, (_, i) => (i === 10 ? 'Zwischenebene'.repeat(5) : i === 11 ? long : `Ebene ${i + 1}`));
@@ -76,7 +73,7 @@ test('Scenario: Deep levels stay readable', async ({ page, request }) => {
 	expect(await noScroll(page)).toBe(true);
 });
 
-test('Scenario: Empty level offers New note and New folder', async ({ page, request }) => {
+test('Scenario: Empty level offers New note and New folder @phone', async ({ page, request }) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Leer' }] });
 	await calm(page);

@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, isDesktop, open, openFolderMenu, reset, seed, treeScope } from './helpers.ts';
 
-test('Scenario: Delete confirm shows counts once known', async ({ page, request }, info) => {
+test('Scenario: Delete confirm shows counts once known @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }],
@@ -28,7 +29,7 @@ test('Scenario: Delete confirm shows counts once known', async ({ page, request 
 	await expect(dialog.getByRole('button', { name: 'Delete folder', exact: true })).toBeEnabled();
 });
 
-test('Scenario: Move to chooser starts with Root in tree order', async ({ page, request }, info) => {
+test('Scenario: Move to chooser starts with Root in tree order @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }, { name: 'Berlin', parent: 0 }, { name: 'Alpha' }]
@@ -43,29 +44,6 @@ test('Scenario: Move to chooser starts with Root in tree order', async ({ page, 
 	const options = page.getByRole('dialog', { name: 'Choose a folder' }).getByRole('option');
 
 	await expect(options).toHaveText(['Root', 'Alpha', 'Reisen', 'Berlin']);
-});
-
-test('Scenario: Modal dialog traps focus and returns it', async ({ page, request }) => {
-	await reset(request);
-	const { notes } = await seed(request, { notes: [{ title: 'Rezept', body: 'Mehl' }] });
-	await calm(page);
-	await open(page, `/notes/${notes[0]}`);
-
-	const opener = page.getByRole('button', { name: 'Note menu' });
-	await opener.click();
-	await page.getByRole('menuitem', { name: 'Delete' }).click();
-	const dialog = page.getByRole('alertdialog', { name: /^Delete “/ });
-	await expect(dialog).toBeVisible();
-
-	const inside = () => page.evaluate(() => !!document.activeElement?.closest('dialog[open]'));
-	for (let i = 0; i < 6; i++) {
-		await page.keyboard.press('Tab');
-		expect(await inside()).toBe(true);
-	}
-	await page.keyboard.press('Escape');
-
-	await expect(dialog).toBeHidden();
-	await expect(opener).toBeFocused();
 });
 
 test('Scenario: Outside click cancels a menu or dialog', async ({ page, request }) => {

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, isDesktop, open, reset, seed, treeScope } from './helpers.ts';
 
 // the phone folds the properties into one line
@@ -7,7 +8,7 @@ async function expandProps(page: Page) {
 	if (await summary.count()) await summary.click();
 }
 
-test('Scenario: Tags sit below the tree with counts', async ({ page, request }, info) => {
+test('Scenario: Tags sit below the tree with counts @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Orte' }], notes: [{ title: 'A', tags: ['Übung', 'Reise'] }, { title: 'B', tags: ['Übung'] }] });
 	await calm(page);
@@ -27,8 +28,7 @@ test('Scenario: Tags sit below the tree with counts', async ({ page, request }, 
 	}
 });
 
-test('Scenario: The open tag is the current row', async ({ page, request }, info) => {
-	test.skip(!isDesktop(info), 'the sidebar list');
+test('Scenario: The open tag is the current row', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'A', tags: ['Übung', 'Reise'] }, { title: 'B', tags: ['Übung'] }] });
 	await calm(page);
@@ -44,7 +44,7 @@ test('Scenario: The open tag is the current row', async ({ page, request }, info
 	await expect(tags.getByRole('link', { name: /Reise/ })).not.toHaveAttribute('aria-current', 'page');
 });
 
-test('Scenario: Tags section is absent without tags', async ({ page, request }, info) => {
+test('Scenario: Tags section is absent without tags @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'A' }] });
 	await calm(page);
@@ -56,8 +56,7 @@ test('Scenario: Tags section is absent without tags', async ({ page, request }, 
 	await expect(scope.getByRole('heading', { name: 'Tags' })).toHaveCount(0);
 });
 
-test('Scenario: Tag counts update without reload', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'the sidebar stays on screen next to the note');
+test('Scenario: Tag counts update without reload', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'A', body: 'x', tags: ['Reise'] }, { title: 'B', body: 'y' }] });
 	await calm(page);
@@ -75,7 +74,7 @@ test('Scenario: Tag counts update without reload', async ({ page, request }, inf
 	expect(await page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept)).toBe(true);
 });
 
-test('A tag link opens its tag page', async ({ page, request }, info) => {
+test('A tag link opens its tag page @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'A', tags: ['Reise'] }] });
 	await calm(page);

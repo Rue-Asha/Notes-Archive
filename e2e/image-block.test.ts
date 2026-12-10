@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, clientNav, counts, editor, open, reset, seed, watchSaves } from './helpers.ts';
 import { cutSelection, pasteClip, pasteFiles, png } from './media-helpers.ts';
 
@@ -21,8 +22,7 @@ async function chooseVia(page: Page, file: { name: string; mimeType: string; buf
 	await chooser.setFiles(file);
 }
 
-test('Scenario: Image block shows at column width with a caption', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop');
+test('Scenario: Image block shows at column width with a caption', async ({ page, request }) => {
 	const { id, saves } = await openEmptyNote(page, request);
 
 	await pasteFiles(page, [{ name: 'breit.png', mime: 'image/png', buffer: await png(3000, 1200) }]);
@@ -46,6 +46,8 @@ test('Scenario: Image block shows at column width with a caption', async ({ page
 });
 
 test('Scenario: Oversized or non-image upload is refused in the editor', async ({ page, request }) => {
+	// 17 MiB goes over CDP in setFiles, which takes seconds when three CI workers share the runner
+	test.slow();
 	await openEmptyNote(page, request);
 
 	await chooseVia(page, { name: 'riesig.png', mimeType: 'image/png', buffer: Buffer.alloc(17 * 1024 * 1024) });
@@ -61,23 +63,26 @@ test('Scenario: Oversized or non-image upload is refused in the editor', async (
 
 test('Scenario: Upload shows a placeholder and a failure removes it', async ({ page, request }) => {
 	await openEmptyNote(page, request);
+	// each upload answers only once the test lets it, so the placeholder is on screen for as long as the test looks at it
+	const release: (() => void)[] = [];
+	const held = [0, 1].map((i) => new Promise<void>((resolve) => (release[i] = resolve)));
 	let calls = 0;
 	await page.route('**/api/notes/*/images', async (route) => {
-		if (++calls === 1) {
-			await new Promise((resolve) => setTimeout(resolve, 1200));
-			return route.continue();
-		}
-		await new Promise((resolve) => setTimeout(resolve, 800));
+		const call = calls++;
+		await held[call];
+		if (call === 0) return route.continue();
 		return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
 	});
 
 	await pasteFiles(page, [{ name: 'eins.png', mime: 'image/png', buffer: await png() }]);
 	await expect(editor(page).getByRole('status', { name: 'Uploading' })).toBeVisible();
+	release[0]();
 	await expect(editor(page).getByRole('figure').getByRole('presentation')).toHaveAttribute('src', /^\/images\/\d+$/);
 	await expect(editor(page).getByRole('status', { name: 'Uploading' })).toHaveCount(0);
 
 	await pasteFiles(page, [{ name: 'zwei.png', mime: 'image/png', buffer: await png() }]);
 	await expect(editor(page).getByRole('status', { name: 'Uploading' })).toBeVisible();
+	release[1]();
 	await expect(toast(page, "Couldn't upload — try again")).toBeVisible();
 	await expect(editor(page).getByRole('status', { name: 'Uploading' })).toHaveCount(0);
 	await expect(editor(page).getByRole('figure')).toHaveCount(1);

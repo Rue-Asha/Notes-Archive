@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { calm, editor, open, reset, seed } from './helpers.ts';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { calm, editor, open, reset, seed, stays } from './helpers.ts';
 
 const palette = (page: Page) => page.getByRole('dialog', { name: 'Search' });
 const input = (page: Page) => palette(page).getByRole('combobox', { name: 'Search notes' });
@@ -28,7 +29,7 @@ test('Scenario: Cmd or Ctrl+K opens the palette anywhere', async ({ page, reques
 	await expect(input(page)).toBeFocused();
 });
 
-test('Scenario: Search buttons open the palette', async ({ page, request }, info) => {
+test('Scenario: Search buttons open the palette @both', async ({ page, request }, info) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');
@@ -38,8 +39,7 @@ test('Scenario: Search buttons open the palette', async ({ page, request }, info
 	await expect(input(page)).toBeFocused();
 });
 
-test('Scenario: Opening the palette leaves the page where it was', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the dock Search, at 390 and at 768 wide');
+test('Scenario: Opening the palette leaves the page where it was @phone', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { notes: Array.from({ length: 12 }, (_, i) => ({ title: `Notiz ${i + 1}`, body: 'Ein Absatz, der die Karte etwas höher macht.' })) });
 	await calm(page);
@@ -57,7 +57,8 @@ test('Scenario: Opening the palette leaves the page where it was', async ({ page
 		expect(await page.evaluate(() => scrollY), `${width}: open`).toBe(300);
 		// the page behind does not scroll while the palette is open
 		await page.mouse.wheel(0, 400);
-		expect(await page.evaluate(() => scrollY), `${width}: wheel behind the palette`).toBe(300);
+		// the wheel scrolls asynchronously, so one read right after it proves nothing
+		await stays(async () => (await page.evaluate(() => scrollY)) === 300, 500, `${width}: wheel behind the palette`);
 
 		await page.keyboard.press('Escape');
 		await expect(palette(page)).toHaveCount(0);
@@ -65,8 +66,7 @@ test('Scenario: Opening the palette leaves the page where it was', async ({ page
 	}
 });
 
-test('Turning the window phone-sized leaves the page where it was', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'starts at 1280 wide');
+test('Turning the window phone-sized leaves the page where it was', async ({ page, request }) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Lang' }],
@@ -104,8 +104,7 @@ test('Scenario: Empty palette shows recent notes', async ({ page, request }) => 
 	await expect(recent).toContainText('Recent');
 });
 
-test('Scenario: Palette is full-screen on phone', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the full-screen sheet is the phone layout');
+test('Scenario: Palette is full-screen on phone @phone', async ({ page, request }) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');

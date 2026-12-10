@@ -29,12 +29,12 @@ Pasting a URL alone into an empty paragraph SHALL turn it into a link preview ca
 #### Scenario: Failed preview shows domain and URL only
 - **WHEN** `https://blocked.example/page` (fake remote answers 403) is pasted alone
 - **THEN** a card shows "blocked.example" and the URL, with no title, description or image
-- **proof:** e2e
+- **proof:** component (the paste handler asks `/api/preview` and the card keeps domain and URL for the server's domain-only answer; a refused page becoming that answer is unit: `src/lib/server/preview.test.ts` "answers domain and URL only for a page without a preview")
 
 #### Scenario: Private address gives a domain-only card
 - **WHEN** `http://192.168.1.10/admin` is pasted alone
 - **THEN** a card shows "192.168.1.10" and the URL, with no title, description or image
-- **proof:** e2e
+- **proof:** component (same card; the server's answer for a private address is unit: `src/routes/api/preview/preview-api.test.ts` "answers domain and URL only for a private address")
 
 ### Requirement: Preview fetch on the server
 `POST /api/preview` SHALL fetch only http and https URLs whose host doesn't resolve to a private, loopback, link-local or CGNAT address — checked before connecting and again on each of at most 3 redirects — with a 5 s timeout, a 1 MB page cap and `text/html` only; it SHALL read og:title, og:description, og:site_name and og:image with `<title>` as fallback, store the preview image as WebP owned by the note (long side ≤ 1600 px), never hotlink it, and answer the domain and URL only when anything fails.

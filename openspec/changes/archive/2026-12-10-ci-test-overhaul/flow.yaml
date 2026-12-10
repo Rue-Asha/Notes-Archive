@@ -1,0 +1,17 @@
+track: feature
+triage: 'feature — rollout of the Creative-Archive ci-test-overhaul pilot (PR #17)
+  to this repo, one of four parallel repo changes with the same scope.md. Appetite:
+  1–2 weeks total.'
+base: main
+gate0: 2026-12-09
+gate1: '2026-12-09'
+gate2: '2026-12-10'
+learnings:
+- Parallel planners across repos share the session scratchpad; brief each with its
+  own scratch subdir (a Notes planner map script got overwritten).
+- graphify query writes graphify-out/cache (last_query_stamp / untracked cache); planners
+  and explorers must restore or leave it for the last unit's graphify update, never
+  commit it.
+- 'Parallel builders across several repos at once (8 builders, 4 repos) -> cap concurrent proof:full runs on this machine at about 4, or stagger the repos. (weil: load 26-28 on 16 cores, proof:full took 6 to 30 min instead of about 6, and tracing plus load pushed the a11y-floor tab walk past its 30 s timeout)'
+- 'Planner: when a task names a fix in product source (scroll lock in CommandPalette.svelte), put that file in the unit files= list. (weil: Notes U2 task 2.7 edited src/lib/search/CommandPalette.svelte outside its list and had to report a deviation)'
+- 'Briefs that check a free port: anchor the port with a following space or digit class, for example ss -ltn | rg ":486[0-9]\s". A bare :4860 also matches the tailscale port 48606. (weil: Notes U6 saw a false hit on 48606)'

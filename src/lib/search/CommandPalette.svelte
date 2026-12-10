@@ -300,7 +300,7 @@
 		{@render body(true)}
 	</Sheet>
 {:else if palette.open}
-	<div class="overlay" role="presentation" use:portal onpointerdown={(e) => e.target === e.currentTarget && closePalette()}>
+	<div class="overlay" role="presentation" data-palette-layer use:portal onpointerdown={(e) => e.target === e.currentTarget && closePalette()}>
 		<div class="panel" role="dialog" aria-modal="true" aria-label="Search" tabindex="-1" onkeydown={keys}>
 			{@render body(false)}
 		</div>
@@ -308,6 +308,11 @@
 {/if}
 
 <style>
+	/* the page behind stays put: a fixed overlay would hand the wheel on to the document */
+	:global(html:has([data-palette-layer])) {
+		overflow: hidden;
+	}
+
 	.overlay {
 		position: fixed;
 		inset: 0;

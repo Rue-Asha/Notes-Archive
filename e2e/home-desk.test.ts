@@ -1,12 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote } from './helpers.ts';
 
 const notes = (count: number, extra: (i: number) => Record<string, unknown> = () => ({})) =>
 	Array.from({ length: count }, (_, i) => ({ title: `Notiz ${i + 1}`, body: `Text ${i + 1}`, updatedAt: `2026-10-${String(i + 1).padStart(2, '0')}T10:00:00.000Z`, ...extra(i) }));
 
-const noScroll = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-
-test('Scenario: Home shows search, New note, Pinned and Recently edited', async ({ page, request }, info) => {
+test('Scenario: Home shows search, New note, Pinned and Recently edited @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { notes: notes(10, (i) => (i < 2 ? { pinnedAt: `2026-10-20T10:0${i}:00.000Z` } : {})) });
 	await calm(page);
@@ -121,43 +119,6 @@ test('Scenario: One pinned note has no reorder controls', async ({ page, request
 	await expect(page.getByRole('menuitem', { name: 'Move down' })).toHaveCount(0);
 });
 
-test('Scenario: Long titles and snippets stay in their entries', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'sets its own viewports');
-	await reset(request);
-	await seed(request, {
-		notes: [
-			{ title: `Lang${'titel '.repeat(33)}`.slice(0, 200), body: 'x'.repeat(600), pinnedAt: '2026-10-01T10:00:00.000Z' },
-			{ title: 'W'.repeat(200), body: `${'Zeile mit Inhalt '.repeat(30)}${'y'.repeat(400)}` }
-		]
-	});
-	await calm(page);
-
-	for (const width of [375, 1280]) {
-		await page.setViewportSize({ width, height: 900 });
-		await open(page, '/');
-		const entries = page.getByRole('main').getByRole('article');
-		expect(await entries.count()).toBeGreaterThan(1);
-		for (const entry of await entries.all()) {
-			const fit = await entry.evaluate((el) => {
-				const box = el.getBoundingClientRect();
-				const title = el.querySelector('h3')!;
-				const snippet = el.querySelector('p')!;
-				return {
-					inside: [title, snippet].every((child) => child.getBoundingClientRect().right <= box.right + 1),
-					titleWraps: title.getBoundingClientRect().height > parseFloat(getComputedStyle(title).lineHeight) * 1.5,
-					lines: Math.round(snippet.clientHeight / parseFloat(getComputedStyle(snippet).lineHeight)),
-					clipped: snippet.scrollHeight > snippet.clientHeight
-				};
-			});
-			expect(fit.inside).toBe(true);
-			expect(fit.titleWraps).toBe(true);
-			expect(fit.lines).toBeLessThanOrEqual(3);
-			expect(fit.clipped).toBe(true);
-		}
-		expect(await noScroll(page)).toBe(true);
-	}
-});
-
 test('Scenario: One note reads singular', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'Einzig', pinnedAt: '2026-10-01T10:00:00.000Z' }] });
@@ -169,8 +130,7 @@ test('Scenario: One note reads singular', async ({ page, request }) => {
 	await expect(main.getByText(/\b1 notes\b/)).toHaveCount(0);
 });
 
-test('Scenario: Home New note opens a root note', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'the phone bar owns capture there');
+test('Scenario: Home New note opens a root note', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Eine Notiz', folder: 0 }] });
 	await calm(page);
