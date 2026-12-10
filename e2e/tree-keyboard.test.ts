@@ -1,9 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed } from './helpers.ts';
-
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'desktop', 'the tree keyboard is the pointer posture');
-});
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Sidebar' });
 const item = (page: Page, name: string) => sidebar(page).locator(`[role=treeitem]:has(> .row > a[title="${name}"])`);

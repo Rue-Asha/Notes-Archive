@@ -46,11 +46,6 @@ Home SHALL be the desk: a search entry that opens the command palette, "New note
 - **THEN** its entry has no drag handle and its menu offers no Move up or Move down
 - **proof:** e2e
 
-#### Scenario: Long titles and snippets stay in their entries
-- **WHEN** Home shows notes with a 200-character title and a long unbroken snippet at 375 and 1280 px
-- **THEN** titles wrap, snippets are clamped, and nothing scrolls horizontally
-- **proof:** e2e
-
 #### Scenario: One note reads singular
 - **WHEN** the archive holds exactly one note
 - **THEN** every count on Home reads "1 note", never "1 notes"

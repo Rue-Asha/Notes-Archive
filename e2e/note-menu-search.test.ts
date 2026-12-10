@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed } from './helpers.ts';
 
-test('Scenario: Search in the note menu opens the palette', async ({ page, request }, info) => {
+test('Scenario: Search in the note menu opens the palette @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Garten', body: 'Beete umgraben' }] });
 	await calm(page);

@@ -1,8 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { calm, isDesktop, open, reset, seed, treeScope } from './helpers.ts';
+import { expect, test } from './fixtures.ts';
+import { calm, open, reset, seed, sidebar } from './helpers.ts';
 
-test('Scenario: Tree shows folders with their sub-folders and notes', async ({ page, request }, info) => {
-	test.skip(!isDesktop(info), 'the tree is the sidebar; the phone drills down (drill-down)');
+test('Scenario: Tree shows folders with their sub-folders and notes', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }],
@@ -13,7 +12,7 @@ test('Scenario: Tree shows folders with their sub-folders and notes', async ({ p
 	});
 	await calm(page);
 	await open(page, '/');
-	const tree = await treeScope(page, info);
+	const tree = sidebar(page);
 
 	const reisen = tree.getByRole('link', { name: 'Reisen', exact: true });
 	await expect(reisen).toBeVisible();
@@ -34,8 +33,7 @@ test('Scenario: Tree shows folders with their sub-folders and notes', async ({ p
 	await expect(packliste).toBeHidden();
 });
 
-test('Scenario: Current item is highlighted in the tree', async ({ page, request }, info) => {
-	test.skip(!isDesktop(info), 'the tree is the sidebar; the phone drills down (drill-down)');
+test('Scenario: Current item is highlighted in the tree', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }],
@@ -43,7 +41,7 @@ test('Scenario: Current item is highlighted in the tree', async ({ page, request
 	});
 	await calm(page);
 	await open(page, `/notes/${notes[0]}`);
-	const tree = await treeScope(page, info);
+	const tree = sidebar(page);
 
 	const current = tree.getByRole('link', { name: 'Tempel', exact: true });
 	await expect(current).toHaveAttribute('aria-current', 'page');
@@ -53,13 +51,12 @@ test('Scenario: Current item is highlighted in the tree', async ({ page, request
 	await expect(tree.getByRole('button', { name: 'Kyoto menu' })).toBeVisible();
 });
 
-test('Scenario: Untitled note in the tree reads Untitled', async ({ page, request }, info) => {
-	test.skip(!isDesktop(info), 'the tree is the sidebar; the phone drills down (drill-down)');
+test('Scenario: Untitled note in the tree reads Untitled', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ folder: 0 }] });
 	await calm(page);
 	await open(page, '/');
-	const tree = await treeScope(page, info);
+	const tree = sidebar(page);
 
 	await tree.getByRole('button', { name: 'Expand Reisen' }).click();
 	await expect(tree.getByRole('link', { name: 'Untitled', exact: true })).toBeVisible();

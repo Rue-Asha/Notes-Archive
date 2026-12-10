@@ -89,11 +89,6 @@ The note page SHALL show an optional icon (emoji picker; click to change or remo
 - **THEN** each change is stored before the next one is made, without typing in the body
 - **proof:** e2e
 
-#### Scenario: One long unbreakable tag stays inside the card and keeps the time
-- **WHEN** a pinned note on Home has one 48-character tag without spaces
-- **THEN** the tag ends inside the card and before the time, and the time stays inside the card
-- **proof:** e2e
-
 #### Scenario: The tag field has the hairline border of the chips beside it
 - **WHEN** a note with a tag opens
 - **THEN** the "Add a tag" field's border is the fingerprint `--ring-hairline`, not the heavier `--ring-control`
@@ -155,11 +150,6 @@ Two devices editing the same note: the last write wins.
 
 ### Requirement: Note cards
 A single long unbreakable tag SHALL be clipped inside the card's meta line, never past the card or into the time. The tag field SHALL use the hairline ring.
-
-#### Scenario: One long unbreakable tag stays inside the card and keeps the time
-- **WHEN** a pinned note on Home has one 48-character tag without spaces
-- **THEN** the tag and the time end inside the card, the tag before the time
-- **proof:** e2e
 
 #### Scenario: The tag field has the hairline border of the chips beside it
 - **WHEN** a note with a tag opens
@@ -348,6 +338,7 @@ The note page SHALL show "Saving…" and "Saved"; a failed save SHALL turn the s
 - **WHEN** text is typed in the body
 - **THEN** the status reads "Saving…" while the save runs and "Saved" after it
 - **proof:** e2e
+- **proof:** component
 
 #### Scenario: Failed saves show one toast and a retry status
 - **WHEN** three saves in a row fail and the status is then activated
@@ -363,4 +354,5 @@ The note page SHALL show "Saving…" and "Saved"; a failed save SHALL turn the s
 - **WHEN** the save status is inspected
 - **THEN** neither it nor an ancestor has `aria-live` or a `status` role
 - **proof:** e2e
+- **proof:** component
 

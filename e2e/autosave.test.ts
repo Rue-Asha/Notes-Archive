@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { COPY } from '../src/lib/copy.ts';
 import { calm, clientNav, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 

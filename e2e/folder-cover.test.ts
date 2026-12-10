@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, counts, open, photo, reset, seed } from './helpers.ts';
 
 const cover = (page: import('@playwright/test').Page) => page.getByRole('main').locator('[data-cover] img');
@@ -37,22 +37,4 @@ test('Scenario: Removing the cover brings back Add cover', async ({ page, reques
 	await page.getByRole('menuitem', { name: 'Remove cover' }).click();
 	await expect(cover(page)).toHaveCount(0);
 	await expect(page.getByRole('main').getByRole('button', { name: 'Add cover' })).toBeVisible();
-});
-
-test('Scenario: Wrong cover file is refused with a toast', async ({ page, request }) => {
-	await reset(request);
-	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0, cover: true }] });
-	await calm(page);
-	await open(page, `/folders/${folders[1]}`);
-	const kept = await cover(page).getAttribute('src');
-	const input = page.getByRole('main').locator('input[type=file]');
-
-	await input.setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
-	await expect(page.getByRole('status').filter({ hasText: "That file isn't an image" })).toBeVisible();
-
-	await input.setInputFiles({ name: 'big.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(17 * 1024 * 1024) });
-	await expect(page.getByRole('status').filter({ hasText: 'That image is too large' })).toBeVisible();
-
-	await expect(cover(page)).toHaveAttribute('src', kept!);
-	expect((await counts(request)).images).toBe(1);
 });

@@ -16,3 +16,25 @@ test('Scenario: Harness is declared in AGENTS.md', () => {
 	])
 		expect(section).toContain(line);
 });
+
+test('Scenario: The harness paragraph describes the new suite', () => {
+	const md = readFileSync('AGENTS.md', 'utf8');
+	const section = md.split(/^## /m).find((s) => s.startsWith('Harness'));
+
+	expect(section).toBeDefined();
+	for (const term of [
+		'@phone',
+		'@both',
+		'@smoke',
+		'@nightly',
+		'e2e/fixtures.ts',
+		'PORT+workerIndex',
+		'retries',
+		'retain-on-failure',
+		'`component` project',
+		'npm run coverage',
+		'npm run coverage:e2e'
+	])
+		expect(section, term).toContain(term);
+	expect(section).not.toContain('workers: 1');
+});

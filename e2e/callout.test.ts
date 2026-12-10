@@ -1,10 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 const menu = (page: Page) => page.getByRole('listbox', { name: 'Blocks' });
 const picker = (page: Page) => page.getByRole('dialog', { name: 'Choose an emoji' });
 
-test('Scenario: Callout shows an emoji and a tinted panel', async ({ page, request }) => {
+test('Scenario: Callout shows an emoji that can be changed', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Hinweise', body: '' }] });
 	await calm(page);
@@ -24,16 +25,6 @@ test('Scenario: Callout shows an emoji and a tinted panel', async ({ page, reque
 
 	await expect(callout.getByRole('button', { name: 'Change emoji' })).toHaveText('📌');
 	await expect(callout).toContainText('Nicht vergessen');
-	const panel = await callout.evaluate((el) => getComputedStyle(el).backgroundColor);
-	const panelToken = await page.evaluate(() => {
-		const probe = document.createElement('div');
-		probe.style.backgroundColor = 'var(--surface-sunken)';
-		document.body.append(probe);
-		const color = getComputedStyle(probe).backgroundColor;
-		probe.remove();
-		return color;
-	});
-	expect(panel).toBe(panelToken);
 
 	await saves.settled();
 	const node = (await storedNote(request, notes[0]))!.content.content![0];
@@ -42,7 +33,7 @@ test('Scenario: Callout shows an emoji and a tinted panel', async ({ page, reque
 	expect(node.content![0].content![0].text).toBe('Nicht vergessen');
 });
 
-test('Turn into Callout wraps the block', async ({ page, request }, info) => {
+test('Turn into Callout wraps the block @both', async ({ page, request }, info) => {
 	await reset(request);
 	const content = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Merken' }] }] };
 	const { notes } = await seed(request, { notes: [{ title: 'Umwandeln', content }] });

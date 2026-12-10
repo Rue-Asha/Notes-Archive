@@ -1,9 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, folderLink, isDesktop, open, reset, seed, sidebar, storedNote, treeScope } from './helpers.ts';
 
 const folderId = async (link: ReturnType<Page['locator']>) => Number((await link.getAttribute('href'))!.split('/').pop());
 
-test('Scenario: Create a folder at the root', async ({ page, request }, info) => {
+test('Scenario: Create a folder at the root @both', async ({ page, request }, info) => {
 	await reset(request);
 	await calm(page);
 	await open(page, '/');
@@ -20,7 +21,7 @@ test('Scenario: Create a folder at the root', async ({ page, request }, info) =>
 	await expect(folderLink(tree, 'Reisen')).toBeVisible();
 });
 
-test('Scenario: Create a folder inside a folder', async ({ page, request }, info) => {
+test('Scenario: Create a folder inside a folder @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }] });
 	await calm(page);
@@ -49,7 +50,7 @@ test('Scenario: Create a folder inside a folder', async ({ page, request }, info
 	expect((await res.json()).folder.parentId).toBe(folders[0]);
 });
 
-test("Scenario: New note from a folder's menu lands in that folder", async ({ page, request }, info) => {
+test("Scenario: New note from a folder's menu lands in that folder @both", async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }] });
 	await calm(page);

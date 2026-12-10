@@ -99,8 +99,8 @@ The folder page header SHALL let the user upload or replace a cover photo (store
 
 #### Scenario: Wrong cover file is refused with a toast
 - **WHEN** a PDF and then a 17 MB image are chosen as cover
-- **THEN** the toasts "That file isn't an image" and "That image is too large" appear and the cover is unchanged
-- **proof:** e2e
+- **THEN** the toasts "That file isn't an image" and "That image is too large" appear and no upload request is sent
+- **proof:** component
 
 #### Scenario: Server replaces covers and stores them as WebP
 - **WHEN** `setFolderCover` runs twice for a folder and then `removeFolderCover`
@@ -206,8 +206,8 @@ The folder page SHALL show the path, the cover (with "Add cover" when there is n
 
 #### Scenario: Cover upload failure shows a toast
 - **WHEN** a cover upload is answered with a server error
-- **THEN** a toast says "Couldn't upload — try again" and the previous cover state stays
-- **proof:** e2e
+- **THEN** a toast says "Couldn't upload — try again" and the page data is not reloaded, so the previous cover state stays
+- **proof:** component
 
 #### Scenario: Folder counts read singular
 - **WHEN** a folder holds one sub-folder with one note

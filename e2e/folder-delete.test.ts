@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, counts, folderLink, isDesktop, open, openFolderMenu, reset, seed, sidebar, treeScope } from './helpers.ts';
 
 const deleteFrom = async (page: Page, info: { project: { name: string } }, id: number, name: string) => {
@@ -7,7 +8,7 @@ const deleteFrom = async (page: Page, info: { project: { name: string } }, id: n
 	return page.getByRole('alertdialog', { name: /^Delete “/ });
 };
 
-test('Scenario: Deleting a folder asks with counts', async ({ page, request }, info) => {
+test('Scenario: Deleting a folder asks with counts @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }],
@@ -28,7 +29,7 @@ test('Scenario: Deleting a folder asks with counts', async ({ page, request }, i
 	expect(await counts(request)).toMatchObject({ folders: 0, notes: 0 });
 });
 
-test('Scenario: Empty folder asks without counts', async ({ page, request }, info) => {
+test('Scenario: Empty folder asks without counts @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Leer' }] });
 	await calm(page);
@@ -40,7 +41,7 @@ test('Scenario: Empty folder asks without counts', async ({ page, request }, inf
 	await expect(dialog.getByText("This can't be undone.", { exact: true })).toBeVisible();
 });
 
-test('Scenario: Cancelled folder delete keeps everything', async ({ page, request }, info) => {
+test('Scenario: Cancelled folder delete keeps everything @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }], notes: [{ folder: 0 }, { folder: 1 }] });
 	await calm(page);
@@ -56,7 +57,7 @@ test('Scenario: Cancelled folder delete keeps everything', async ({ page, reques
 	expect(await counts(request)).toMatchObject({ folders: 2, notes: 2 });
 });
 
-test('Scenario: Deleting the folder of the open note navigates to its parent', async ({ page, request }, info) => {
+test('Scenario: Deleting the folder of the open note navigates to its parent @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders, notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }],
@@ -74,7 +75,7 @@ test('Scenario: Deleting the folder of the open note navigates to its parent', a
 	expect(await counts(request)).toMatchObject({ folders: 1, notes: 0 });
 });
 
-test('Regression: a failed count lookup toasts and the next delete still asks', async ({ page, request }, info) => {
+test('Regression: a failed count lookup toasts and the next delete still asks @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ folder: 0 }] });
 	await calm(page);

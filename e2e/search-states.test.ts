@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { calm, open, reset, seed } from './helpers.ts';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { calm, open, reset, seed, stays } from './helpers.ts';
 
 const main = (page: Page) => page.getByRole('main');
 const cards = (page: Page) => main(page).getByRole('article');
@@ -10,48 +11,43 @@ const tag = (page: Page) => main(page).getByRole('combobox', { name: 'Tag' });
 test('Scenario: Typing replaces the URL after 200 ms', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'Kyoto', body: 'Tempel' }] });
+	await page.clock.install({ time: new Date('2026-12-10T10:00:00.000Z') });
 	await calm(page);
 	await open(page, '/search');
 	const before = await page.evaluate(() => history.length);
-	// the last keystroke and the replace that carries the query, both on the page's clock
-	await page.evaluate(() => {
-		const w = window as unknown as { __typed: number; __replaced: number };
-		w.__typed = w.__replaced = 0;
-		document.addEventListener('input', () => (w.__typed = performance.now()), true);
-		const replace = history.replaceState.bind(history);
-		history.replaceState = (state, unused, url) => {
-			if (!w.__replaced && String(url ?? '').includes('q=')) w.__replaced = performance.now();
-			replace(state, unused, url);
-		};
-	});
+	// the page's clock stands still while the keys go in, so the debounce is read in exact steps
+	await page.clock.pauseAt(new Date('2026-12-10T11:00:00.000Z'));
 
 	await field(page).pressSequentially('kyoto');
-	await page.waitForTimeout(100);
-	expect(new URL(page.url()).search).toBe('');
+	await expect(field(page)).toHaveValue('kyoto');
+	await page.clock.runFor(199);
+	await stays(async () => new URL(page.url()).search === '', 300, 'the URL changed before the debounce ran out');
+	const loading = page.waitForRequest((req) => new URL(req.url()).searchParams.get('q') === 'kyoto');
+	await page.clock.runFor(1);
+	await loading;
+	await page.clock.resume();
 	await expect(page).toHaveURL((url) => url.pathname + url.search === '/search?q=kyoto');
 	await expect(cards(page)).toHaveCount(1);
 	expect(await page.evaluate(() => history.length)).toBe(before);
-	const { typed, replaced } = await page.evaluate(() => {
-		const w = window as unknown as { __typed: number; __replaced: number };
-		return { typed: w.__typed, replaced: w.__replaced };
-	});
-	expect(replaced - typed).toBeGreaterThanOrEqual(195);
-	expect(replaced - typed).toBeLessThan(1500);
 });
 
 test('Regression: a pending query does not follow the person to a note', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Kyoto', body: 'Tempel' }] });
+	await page.clock.install({ time: new Date('2026-12-10T10:00:00.000Z') });
 	await calm(page);
 	await open(page, '/search?q=kyoto');
 	await expect(cards(page)).toHaveCount(1);
+	await page.clock.pauseAt(new Date('2026-12-10T11:00:00.000Z'));
 
 	await field(page).press('End');
 	await field(page).pressSequentially('x');
 	await cards(page).getByRole('link').first().click();
+	await page.clock.resume();
 	await page.waitForURL(`**/notes/${notes[0]}`);
-	await page.waitForTimeout(400);
-	expect(new URL(page.url()).pathname).toBe(`/notes/${notes[0]}`);
+	// the debounce of the typed "x" is due many times over; the query must not have survived the click
+	await page.clock.runFor(1000);
+	await stays(async () => new URL(page.url()).pathname === `/notes/${notes[0]}`, 500, 'the pending query followed the person to the note');
 });
 
 test('Scenario: Changing a filter pushes a history entry', async ({ page, request }) => {
@@ -136,8 +132,7 @@ test('Scenario: Results stop at fifty', async ({ page, request }) => {
 	await expect(main(page).getByText('50 results', { exact: true })).toBeVisible();
 });
 
-test('Scenario: Long query wraps and survives a reload', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'sets its own viewport');
+test('Scenario: Long query wraps and survives a reload @phone', async ({ page, request }) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'Garten', body: 'Im Garten blüht die Kirsche' }] });
 	await calm(page);

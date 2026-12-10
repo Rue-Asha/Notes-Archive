@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 // the phone folds the properties into one line
@@ -7,7 +8,7 @@ async function expand(page: Page) {
 	if (await summary.count()) await summary.click();
 }
 
-test('Scenario: Pin from the properties row', async ({ page, request }) => {
+test('Scenario: Pin from the properties row @both', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Garten', body: 'Beete' }] });
 	await calm(page);

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 import { pasteFiles, png } from './media-helpers.ts';
@@ -17,8 +18,7 @@ async function openThree(page: Page, request: Parameters<typeof reset>[0]) {
 	return { id: notes[0], saves };
 }
 
-test('Scenario: Hovering a block shows the handle', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'hover is desktop only');
+test('Scenario: Hovering a block shows the handle', async ({ page, request }) => {
 	await openThree(page, request);
 	await expect(handle(page)).toBeHidden();
 
@@ -35,8 +35,7 @@ test('Scenario: Hovering a block shows the handle', async ({ page, request }, in
 		.toBe(true);
 });
 
-test('Scenario: Dragging the handle moves the block', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'drag is desktop only');
+test('Scenario: Dragging the handle moves the block', async ({ page, request }) => {
 	const { id, saves } = await openThree(page, request);
 
 	await editor(page).getByText('Drei').hover();
@@ -57,8 +56,7 @@ test('Scenario: Dragging the handle moves the block', async ({ page, request }, 
 	expect(content.content?.map((n) => n.content?.[0]?.text)).toEqual(['Drei', 'Eins', 'Zwei']);
 });
 
-test('The handle sits beside the cursor block on touch', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch placement');
+test('The handle sits beside the cursor block on touch @phone', async ({ page, request }) => {
 	await openThree(page, request);
 
 	await editor(page).getByText('Zwei').click();
@@ -87,8 +85,7 @@ test('The handle sits beside the cursor block on touch', async ({ page, request 
 		.toEqual({ level: true, inStrip: true, pastText: true, stripWide: true });
 });
 
-test('The handle shows beside a tapped divider and opens its block menu on touch', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch placement');
+test('The handle shows beside a tapped divider and opens its block menu on touch @phone', async ({ page, request }) => {
 	await reset(request);
 	const content: JSONContent = { type: 'doc', content: [paragraph('Eins'), { type: 'horizontalRule' }, paragraph('Drei')] };
 	const { notes } = await seed(request, { notes: [{ title: 'Trenner', content }] });
@@ -104,8 +101,7 @@ test('The handle shows beside a tapped divider and opens its block menu on touch
 	await expect(editor(page).getByRole('paragraph')).toHaveText(['Eins', 'Drei']);
 });
 
-test('The handle shows beside a tapped image on touch', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch placement');
+test('The handle shows beside a tapped image on touch @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Bild', body: '' }] });
 	await calm(page);

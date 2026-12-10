@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote } from './helpers.ts';
 
 const noteId = (page: Page) => Number(new URL(page.url()).pathname.split('/').pop());
@@ -9,8 +10,7 @@ async function paletteNewNote(page: Page) {
 	await page.waitForURL(/\/notes\/\d+$/);
 }
 
-test('Scenario: New note from the shell lands in the current folder', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'sets its own viewport to reach both the sidebar and the phone bar');
+test('Scenario: New note from the shell lands in the current folder', async ({ page, request }) => {
 	await reset(request);
 	const { folders, notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan' }],
@@ -30,8 +30,7 @@ test('Scenario: New note from the shell lands in the current folder', async ({ p
 	expect((await storedNote(request, noteId(page)))!.folderId).toBe(folders[1]);
 });
 
-test('Scenario: New note without a current folder lands at the top level', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'the sidebar entry only exists from 1024 px');
+test('Scenario: New note without a current folder lands at the top level', async ({ page, request }) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Japan' }],

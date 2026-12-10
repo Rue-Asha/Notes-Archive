@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 import { dropFiles, jpeg, pasteFiles, png } from './media-helpers.ts';
@@ -17,7 +18,7 @@ async function openEmptyNote(page: Page, request: Parameters<typeof reset>[0]) {
 
 const blocks = (content: JSONContent): JSONContent[] => content.content ?? [];
 
-test('Scenario: Paste an image into a note', async ({ page, request }) => {
+test('Scenario: Paste an image into a note @smoke', async ({ page, request }) => {
 	const { id, saves } = await openEmptyNote(page, request);
 
 	await pasteFiles(page, [{ name: 'balkon.png', mime: 'image/png', buffer: await png(64, 48) }]);

@@ -1,9 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
-
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'desktop', 'the phone bottom bar is inert while the editor is focused; the scenario opens from the sidebar');
-});
 
 test('Scenario: Palette keeps the editor\'s selection and content', async ({ page, request }) => {
 	await reset(request);

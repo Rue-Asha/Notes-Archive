@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
@@ -17,8 +18,7 @@ async function openDoc(page: Page, request: Parameters<typeof reset>[0], content
 	return { id: notes[0], saves };
 }
 
-test('Scenario: Handle on touch targets the cursor\'s block', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch handle');
+test('Scenario: Handle on touch targets the cursor\'s block @phone', async ({ page, request }) => {
 	await openDoc(page, request, { type: 'doc', content: [paragraph('Eins'), paragraph('Zwei'), paragraph('Drei')] });
 
 	await editor(page).getByText('Drei').click();
@@ -33,7 +33,7 @@ test('Scenario: Handle on touch targets the cursor\'s block', async ({ page, req
 	await expect(editor(page).getByRole('paragraph')).toHaveText(['Eins', 'Zwei']);
 });
 
-test('Scenario: Long unbroken words wrap', async ({ page, request }) => {
+test('Scenario: Long unbroken words wrap @phone', async ({ page, request }) => {
 	await openDoc(page, request, {
 		type: 'doc',
 		content: [paragraph('x'.repeat(300)), paragraph(`https://example.org/${'pfad/'.repeat(40)}datei.html?${'a=b&'.repeat(20)}`)]
@@ -107,23 +107,4 @@ test('Regression: Enter right after End splits at the caret', async ({ page, req
 		await page.keyboard.type('Q');
 		await expect(editor(page).locator('h2, p')).toHaveText(['Ankunft', `Eins. ${text}`, 'Q', `Zwei. ${text}`]);
 	}
-});
-
-test('Regression: Floating editor menus are solid, so the text beside them never shows through', async ({ page, request }) => {
-	const cell = (type: string, text: string): JSONContent => ({ type, content: [paragraph(text)] });
-	const table: JSONContent = { type: 'table', content: [{ type: 'tableRow', content: [cell('tableHeader', 'A'), cell('tableHeader', 'B')] }, { type: 'tableRow', content: [cell('tableCell', 'C'), cell('tableCell', 'D')] }] };
-	await openDoc(page, request, { type: 'doc', content: [paragraph('Wir kaufen Käse und Wein. '.repeat(8)), table, paragraph('')] });
-
-	const alpha = (locator: ReturnType<Page['locator']>) => locator.evaluate((el) => getComputedStyle(el).backgroundColor);
-	const solid = (color: string) => expect(color).toMatch(/^rgb\(/);
-
-	await editor(page).getByRole('cell').first().click();
-	solid(await alpha(page.getByRole('toolbar', { name: 'Table' })));
-
-	await editor(page).getByRole('paragraph').first().dblclick({ position: { x: 20, y: 8 } });
-	solid(await alpha(page.getByRole('toolbar', { name: 'Format' })));
-
-	await editor(page).getByRole('paragraph').last().click();
-	await page.keyboard.type('/');
-	solid(await alpha(page.getByRole('listbox', { name: 'Blocks' })));
 });

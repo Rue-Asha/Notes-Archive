@@ -1,4 +1,5 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import type { Page, TestInfo } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
@@ -39,7 +40,7 @@ async function openMenu(page: Page, info: TestInfo, text: string) {
 	await expect(menu(page)).toBeVisible();
 }
 
-test('Scenario: Block menu moves a block up and down', async ({ page, request }, info) => {
+test('Scenario: Block menu moves a block up and down @both', async ({ page, request }, info) => {
 	const { texts } = await openThree(page, request);
 
 	await openMenu(page, info, 'Zwei');
@@ -53,7 +54,7 @@ test('Scenario: Block menu moves a block up and down', async ({ page, request },
 	expect(await texts()).toEqual(['Eins', 'Drei', 'Zwei']);
 });
 
-test("Scenario: First and last blocks can't move past the edge", async ({ page, request }, info) => {
+test("Scenario: First and last blocks can't move past the edge @both", async ({ page, request }, info) => {
 	await openThree(page, request);
 
 	await openMenu(page, info, 'Eins');
@@ -67,7 +68,7 @@ test("Scenario: First and last blocks can't move past the edge", async ({ page, 
 	await expect(menu(page).getByRole('menuitem', { name: 'Move up' })).not.toHaveAttribute('aria-disabled', 'true');
 });
 
-test('Scenario: Turn a block into another type', async ({ page, request }, info) => {
+test('Scenario: Turn a block into another type @both', async ({ page, request }, info) => {
 	const { stored } = await openThree(page, request);
 
 	await openMenu(page, info, 'Zwei');
@@ -87,7 +88,7 @@ test('Scenario: Turn a block into another type', async ({ page, request }, info)
 	expect(quote.content?.[0].content?.[0].text).toBe('Zwei');
 });
 
-test('Scenario: Delete a block from the block menu', async ({ page, request }, info) => {
+test('Scenario: Delete a block from the block menu @both', async ({ page, request }, info) => {
 	const { texts } = await openThree(page, request);
 
 	await openMenu(page, info, 'Zwei');
@@ -97,8 +98,7 @@ test('Scenario: Delete a block from the block menu', async ({ page, request }, i
 	expect(await texts()).toEqual(['Eins', 'Drei']);
 });
 
-test('Scenario: Tapping the handle on phone opens the block menu', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch handle');
+test('Scenario: Tapping the handle on phone opens the block menu @phone', async ({ page, request }) => {
 	await openThree(page, request);
 
 	await editor(page).getByText('Zwei').click();

@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed } from './helpers.ts';
 
-test('Scenario: Folder page shows breadcrumb, cover header and counts', async ({ page, request }, info) => {
+test('Scenario: Folder page shows breadcrumb, cover header and counts @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1, cover: true }, { name: 'Gion', parent: 2 }],
@@ -33,7 +33,7 @@ test('Scenario: Folder page shows breadcrumb, cover header and counts', async ({
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('Regression: the breadcrumb hands the focus on and folds again on the next folder', async ({ page, request }, info) => {
+test('Regression: the breadcrumb hands the focus on and folds again on the next folder @both', async ({ page, request }, info) => {
 	const names = Array.from({ length: 12 }, (_, i) => `Ebene ${i + 1}`);
 	await reset(request);
 	const { folders } = await seed(request, { folders: names.map((name, i) => (i === 0 ? { name } : { name, parent: i - 1 })) });
@@ -68,7 +68,7 @@ test('Regression: a long ancestor name ends in an ellipsis', async ({ page, requ
 	expect(cut).toEqual({ clipped: true, ellipsis: 'ellipsis', flex: false });
 });
 
-test('Regression: the breadcrumb "…" takes a full touch target', async ({ page, request }, info) => {
+test('Regression: the breadcrumb "…" takes a full touch target @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders } = await seed(request, { folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }, { name: 'Kyoto', parent: 1 }] });
 	await calm(page);

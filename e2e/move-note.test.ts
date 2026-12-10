@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 // the phone folds the properties into one line
@@ -7,7 +8,7 @@ async function expandProps(page: Page) {
 	if (await summary.count()) await summary.click();
 }
 
-test('Scenario: Move a note from its properties row', async ({ page, request }, info) => {
+test('Scenario: Move a note from its properties row @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { folders, notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan' }],
@@ -43,7 +44,7 @@ test('Scenario: Move a note from its properties row', async ({ page, request }, 
 	}
 });
 
-test('Scenario: Move a note to the root from its properties row', async ({ page, request }) => {
+test('Scenario: Move a note to the root from its properties row @both', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Packliste', body: 'Zelt', folder: 0 }] });
 	await calm(page);
@@ -59,7 +60,7 @@ test('Scenario: Move a note to the root from its properties row', async ({ page,
 	expect((await storedNote(request, notes[0]))!.folderId).toBeNull();
 });
 
-test('Scenario: Move a note from the note menu', async ({ page, request }) => {
+test('Scenario: Move a note from the note menu @both', async ({ page, request }) => {
 	await reset(request);
 	const { folders, notes } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Packliste', body: 'Zelt' }] });
 	await calm(page);

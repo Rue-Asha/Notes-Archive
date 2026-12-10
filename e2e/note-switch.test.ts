@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, clientNav, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 test('typing in the next note saves after an empty note was discarded', async ({ page, request }) => {

@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import type { JSONContent } from '../src/lib/types.ts';
-import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
+import { calm, editor, open, reset, seed, stays, storedNote, watchSaves } from './helpers.ts';
 
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Format' });
 
@@ -91,8 +92,7 @@ test('Scenario: Bubble toolbar is hidden in code blocks', async ({ page, request
 	await expect(toolbar(page)).toBeHidden();
 });
 
-test('Scenario: On touch the toolbar sits below the selection', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch placement');
+test('Scenario: On touch the toolbar sits below the selection @phone', async ({ page, request }) => {
 	await openNote(page, request, doc(paragraph('Hallo Welt')));
 
 	await editor(page).getByText('Hallo Welt').dblclick({ position: { x: 5, y: 8 } });
@@ -106,8 +106,7 @@ test('Scenario: On touch the toolbar sits below the selection', async ({ page, r
 		.toBe(true);
 });
 
-test('On touch the toolbar stays below a selection on the last visible line', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'touch placement');
+test('On touch the toolbar stays below a selection on the last visible line @phone', async ({ page, request }) => {
 	const lines = Array.from({ length: 40 }, (_, i) => paragraph(`Zeile ${i + 1} mit etwas Text`));
 	await openNote(page, request, doc(...lines));
 	await editor(page).getByText('Zeile 3 mit').dblclick({ position: { x: 5, y: 8 } });
@@ -117,9 +116,10 @@ test('On touch the toolbar stays below a selection on the last visible line', as
 	const bottom = await page.evaluate(() => getSelection()!.getRangeAt(0).getBoundingClientRect().bottom);
 	await page.setViewportSize({ width: 390, height: Math.round(bottom + 12) });
 
-	await page.waitForTimeout(400);
-	const selection = await page.evaluate(() => getSelection()!.getRangeAt(0).getBoundingClientRect().bottom);
-	expect((await toolbar(page).boundingBox())!.y).toBeGreaterThanOrEqual(selection);
+	await stays(async () => {
+		const selection = await page.evaluate(() => getSelection()!.getRangeAt(0).getBoundingClientRect().bottom);
+		return (await toolbar(page).boundingBox())!.y >= selection;
+	}, 400, 'the toolbar stays below the selection after the viewport shrinks');
 });
 
 test('Regression: the bubble for a word at a line start stays on the card', async ({ page, request }) => {

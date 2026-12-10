@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
 
 test('Scenario: Note page shows icon, title and body', async ({ page, request }) => {
@@ -35,8 +36,7 @@ test('Scenario: Untitled note\'s tab title reads Untitled', async ({ page, reque
 	await expect(page).toHaveTitle(/^Untitled/);
 });
 
-test('Scenario: Very long title wraps', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the long title is typed on phone');
+test('Scenario: Very long title wraps @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: '' }] });
 	await calm(page);
@@ -77,8 +77,7 @@ test('missing note answers 404', async ({ request }) => {
 
 const props = (page: Page) => page.getByRole('group', { name: 'Properties' });
 
-test('Scenario: Properties show under the title', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'desktop', 'the properties open at 1280×800');
+test('Scenario: Properties show under the title', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Garten', body: 'Beete', folder: 0, tags: ['Beet'] }] });
 	await calm(page);
@@ -111,8 +110,7 @@ test('Scenario: Properties show under the title', async ({ page, request }, info
 	await expect(page.locator(`[id="${rows}"]`)).toBeVisible();
 });
 
-test('Scenario: Properties collapse into a summary on the phone', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the phone summary');
+test('Scenario: Properties collapse into a summary on the phone @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, {
 		folders: [{ name: 'Reisen' }, { name: 'Japan', parent: 0 }],
@@ -155,7 +153,7 @@ test('Scenario: Property changes save at once', async ({ page, request }) => {
 	expect((await storedNote(request, notes[0]))!.pinnedAt).not.toBeNull();
 });
 
-test('Scenario: Many tags wrap without horizontal scroll', async ({ page, request }) => {
+test('Scenario: Many tags wrap without horizontal scroll @phone', async ({ page, request }) => {
 	await reset(request);
 	const tags = Array.from({ length: 40 }, (_, i) => (i % 3 === 0 ? `Gartenbau-und-Beetplanung-Nummer-${String(i).padStart(2, '0')}` : `Tag${i}`));
 	const { notes } = await seed(request, { notes: [{ title: 'Viele', body: 'x', tags }] });
@@ -173,8 +171,7 @@ test('Scenario: Many tags wrap without horizontal scroll', async ({ page, reques
 	expect(rows).toBeGreaterThan(3);
 });
 
-test('Scenario: Long folder path stays readable in the properties', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the twelve-folder path opens on the phone');
+test('Scenario: Long folder path stays readable in the properties @phone', async ({ page, request }) => {
 	await reset(request);
 	const names = Array.from({ length: 12 }, (_, i) => `Ebene ${i + 1}`);
 	const { notes } = await seed(request, { folders: names.map((name, i) => ({ name, parent: i ? i - 1 : undefined })), notes: [{ title: 'Tief', body: 'x', folder: 11 }] });
@@ -192,8 +189,7 @@ test('Scenario: Long folder path stays readable in the properties', async ({ pag
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('Scenario: Note without tags shows no tag count', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the phone summary');
+test('Scenario: Note without tags shows no tag count @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Leer', body: 'x', folder: 0 }] });
 	await calm(page);

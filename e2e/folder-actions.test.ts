@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset, seed, storedNote } from './helpers.ts';
 
 test('Scenario: Empty folder offers New note and New folder', async ({ page, request }) => {

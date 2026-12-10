@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { COPY } from '../src/lib/copy.ts';
-import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
+import { calm, editor, open, reset, seed, stays, storedNote, watchSaves } from './helpers.ts';
 
 const status = (page: import('@playwright/test').Page) => page.locator('[data-save-state]');
 
@@ -28,10 +28,11 @@ test('Scenario: Failed saves show one toast and a retry status', async ({ page, 
 	await page.route(`**/api/notes/${notes[0]}`, (route) => route.fulfill({ status: 500, body: 'down' }), { times: 3 });
 
 	for (const word of ['Eins', 'Zwei', 'Drei']) {
+		const failed = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.status() === 500);
 		await page.keyboard.type(word);
-		await expect(status(page)).toHaveText(COPY.saveFailed);
-		await page.waitForTimeout(700);
+		await failed;
 	}
+	await expect(status(page)).toHaveText(COPY.saveFailed);
 	await expect(page.getByRole('status').filter({ hasText: COPY.saveFailed })).toHaveCount(1);
 	const retry = page.getByRole('button', { name: COPY.saveFailed });
 	await expect(retry).toHaveAttribute('data-save-state', 'error');
@@ -62,8 +63,7 @@ test('Scenario: Saving stops after the note was deleted elsewhere', async ({ pag
 	await page.keyboard.type('Wort');
 	await expect(status(page)).toHaveText(COPY.noteDeleted);
 	await page.keyboard.type(' mehr');
-	await page.waitForTimeout(1500);
-	expect(patches).toHaveLength(1);
+	await stays(async () => patches.length === 1, 1500);
 });
 
 test('Scenario: Save status is not a live region', async ({ page, request }) => {

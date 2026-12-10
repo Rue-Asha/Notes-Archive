@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, clientNav, counts, editor, open, reset, seed, storedNote } from './helpers.ts';
 
 async function newNoteId(request: APIRequestContext): Promise<number> {

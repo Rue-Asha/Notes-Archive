@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, counts, open, reset, seed, storedNote, treeScope, watchSaves } from './helpers.ts';
 
 const props = (page: Page) => page.getByRole('group', { name: 'Properties' });
@@ -81,7 +82,7 @@ test('Scenario: Backspace on an empty input removes the last chip', async ({ pag
 	expect((await storedNote(request, notes[0]))!.tags).toEqual(['Reise']);
 });
 
-test('Scenario: Typing a new name creates a tag', async ({ page, request }, info) => {
+test('Scenario: Typing a new name creates a tag @both', async ({ page, request }, info) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Beet', body: 'x' }] });
 	await calm(page);

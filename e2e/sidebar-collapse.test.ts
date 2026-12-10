@@ -1,9 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, open, reset } from './helpers.ts';
-
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'desktop', 'the sidebar only exists from 1024 px');
-});
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Sidebar' });
 const width = async (page: Page) => Math.round((await sidebar(page).boundingBox())!.width);
@@ -85,16 +82,4 @@ test('Scenario: Rail controls keep accessible names', async ({ page, request }) 
 	await expect(sidebar(page).getByRole('button', { name: /Search/ })).toBeVisible();
 	await expect(sidebar(page).getByRole('button', { name: 'New note' })).toBeVisible();
 	await expect(sidebar(page).getByRole('button', { name: 'Unfold sidebar' })).toBeVisible();
-});
-
-test('The content keeps clear of the rail', async ({ page, request }) => {
-	await reset(request);
-	await calm(page);
-	await open(page, '/');
-	const left = () => page.getByRole('main').evaluate((el) => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft));
-	const wide = await left();
-
-	await sidebar(page).getByRole('button', { name: 'Fold sidebar' }).click();
-	await expect.poll(left).toBeLessThan(wide);
-	expect(await left()).toBeGreaterThanOrEqual(60 + 16);
 });

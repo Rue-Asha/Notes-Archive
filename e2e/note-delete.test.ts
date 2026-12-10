@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { calm, counts, open, reset, seed, storedNote } from './helpers.ts';
 
 test('Scenario: Deleting the open note asks first and lands on its folder', async ({ page, request }) => {
@@ -36,8 +36,7 @@ test('Scenario: Deleting a root note lands on Home', async ({ page, request }) =
 	expect(await storedNote(request, notes[0])).toBeNull();
 });
 
-test('Scenario: Delete buttons stack on a phone', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'the phone sheet');
+test('Scenario: Delete buttons stack on a phone @phone', async ({ page, request }) => {
 	await reset(request);
 	const { notes } = await seed(request, { notes: [{ title: 'Rezept' }] });
 	await calm(page);

@@ -1,12 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { calm, folderOrder, open, reset, seed, setSort, sidebar } from './helpers.ts';
-
-const DAY = 86_400_000;
-const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
-
-test.beforeEach(({}, info) => {
-	test.skip(info.project.name !== 'desktop', 'the sort picker sits in the sidebar tree header');
-});
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { ago, calm, folderOrder, open, reset, seed, setSort, sidebar, stays } from './helpers.ts';
 
 const sortButton = (page: Page) => sidebar(page).getByRole('button', { name: 'Sort folders' });
 const modes = (page: Page) => page.getByRole('menu', { name: 'Sort folders' }).getByRole('menuitemradio');
@@ -143,8 +137,7 @@ test('Regression: a second choice outlives the first answer', async ({ page, req
 	await expect.poll(() => patches).toBe(2);
 	release();
 
-	await page.waitForTimeout(300);
-	await expect(page.getByRole('status').filter({ hasText: "Couldn't save — try again" })).toHaveCount(0);
+	await stays(async () => (await page.getByRole('status').filter({ hasText: "Couldn't save — try again" }).count()) === 0, 300);
 	await sortButton(page).click();
 	expect(await checked(modes(page))).toEqual([expect.stringMatching(/^Last edited/)]);
 	await open(page, '/');
@@ -215,13 +208,16 @@ test('Regression: a choice made while a failed one reloads keeps its tick', asyn
 	await sortButton(page).click();
 	await page.getByRole('menuitemradio', { name: /^Last edited/ }).click();
 	await expect.poll(() => patches).toBe(2);
+	await sortButton(page).click();
+	const reloaded = page.waitForResponse((res) => res.url().includes('__data.json'));
 	releaseReload();
-	await expect.poll(() => reloads).toBeGreaterThanOrEqual(1);
-	await page.waitForTimeout(300);
+	await reloaded;
 
 	// the newer choice's answer has not come yet: the picker shows it, not the server's Default
-	await sortButton(page).click();
-	expect(await checked(modes(page))).toEqual([expect.stringMatching(/^Last edited/)]);
+	await stays(async () => {
+		const ticks = await checked(modes(page));
+		return ticks.length === 1 && ticks[0].startsWith('Last edited');
+	}, 300);
 	await page.keyboard.press('Escape');
 	releaseSecond();
 	await expect.poll(() => folderOrder(sidebar(page))).not.toEqual([]);

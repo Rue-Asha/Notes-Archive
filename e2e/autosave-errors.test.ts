@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { COPY } from '../src/lib/copy.ts';
-import { calm, editor, open, reset, seed, storedNote, watchSaves } from './helpers.ts';
+import { calm, editor, open, reset, seed, stays, storedNote, watchSaves } from './helpers.ts';
 
 async function openNote(page: Page, id: number) {
 	await calm(page);
@@ -71,7 +72,6 @@ test('Scenario: Deleted note shows a notice on its next save', async ({ page, co
 	await expect(page.getByRole('alert')).toHaveText(COPY.noteDeleted);
 	await page.keyboard.type(' mehr');
 	await page.getByRole('textbox', { name: 'Title' }).fill('Noch da?');
-	await page.waitForTimeout(1500);
-	expect(patches).toHaveLength(1);
+	await stays(async () => patches.length === 1, 1500);
 	expect(await storedNote(request, notes[0])).toBeNull();
 });

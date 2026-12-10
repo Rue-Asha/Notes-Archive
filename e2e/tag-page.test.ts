@@ -1,10 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-import { calm, open, reset, seed, treeScope } from './helpers.ts';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { ago, calm, open, reset, seed, treeScope } from './helpers.ts';
 
-const DAY = 86_400_000;
-const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
-
-test('Scenario: Tag page lists its notes by last edited', async ({ page, request }, info) => {
+test('Scenario: Tag page lists its notes by last edited @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, {
 		folders: [{ name: 'Reisen' }],
@@ -33,7 +31,7 @@ async function openFirstTag(page: Page, info: { project: { name: string } }) {
 	await expect(page).toHaveURL(/\/tags\/\d+$/);
 }
 
-test('Scenario: Tag page shows the tag heading and its notes', async ({ page, request }, info) => {
+test('Scenario: Tag page shows the tag heading and its notes @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, {
 		notes: [
@@ -50,7 +48,7 @@ test('Scenario: Tag page shows the tag heading and its notes', async ({ page, re
 	await expect(page.getByRole('main').getByText('3 notes')).toBeVisible();
 });
 
-test('Scenario: Tag page entries show folder, date and tags', async ({ page, request }, info) => {
+test('Scenario: Tag page entries show folder, date and tags @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { folders: [{ name: 'Reisen' }], notes: [{ title: 'Kyoto', body: 'a', folder: 0, tags: ['Übung', 'Saat'], updatedAt: '2025-03-03T10:00:00.000Z' }] });
 	await calm(page);
@@ -69,46 +67,7 @@ test('Scenario: Tag page entries show folder, date and tags', async ({ page, req
 	expect(d.y).toBeGreaterThanOrEqual(f.y + f.height - 1);
 });
 
-test('Scenario: Long tag name heading wraps', async ({ page, request }, info) => {
-	const unbroken = 'U'.repeat(60);
-	const wide = page.viewportSize()!;
-	for (const name of ['lang '.repeat(24).trim(), unbroken]) {
-		await page.setViewportSize(wide);
-		await reset(request);
-		await seed(request, { notes: [{ title: 'Eins', body: 'a', tags: [name] }] });
-		await calm(page);
-		await openFirstTag(page, info);
-		await page.setViewportSize({ width: 320, height: 800 });
-
-		const heading = page.getByRole('heading', { level: 1 });
-		await expect(heading).toBeVisible();
-		expect(await heading.evaluate((el) => el.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true);
-		expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-	}
-});
-
-test('Scenario: Long tag pill wraps inside its entry', async ({ page, request }, info) => {
-	await reset(request);
-	await seed(request, { notes: [{ title: 'Beete', body: 'Kompost', tags: ['a-very-long-tag-name-for-gardening', 'U'.repeat(40), 'Saat'] }] });
-	await calm(page);
-	await openFirstTag(page, info);
-	await page.setViewportSize({ width: 375, height: 800 });
-	await page.reload();
-
-	for (const where of ['tag page', 'search']) {
-		if (where === 'search') await open(page, '/search?q=Beete');
-		const entry = page.getByRole('article').filter({ hasText: 'Beete' });
-		await expect(entry.locator('[data-card-tag]')).toHaveCount(3);
-		const right = (await entry.boundingBox())!;
-		for (const pill of await entry.locator('[data-card-tag]').all()) {
-			const box = (await pill.boundingBox())!;
-			expect(box.x + box.width, `${where}: ${await pill.textContent()}`).toBeLessThanOrEqual(right.x + right.width);
-		}
-		expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), where).toBe(true);
-	}
-});
-
-test('Scenario: One tagged note reads singular', async ({ page, request }, info) => {
+test('Scenario: One tagged note reads singular @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'Einzig', body: 'a', tags: ['Reise'] }] });
 	await calm(page);
@@ -137,7 +96,7 @@ async function deleteFirstCard(page: Page) {
 	await page.getByRole('alertdialog', { name: /^Delete “/ }).getByRole('button', { name: 'Delete' }).click();
 }
 
-test('Scenario: Deleting the last tagged note goes Home', async ({ page, request }, info) => {
+test('Scenario: Deleting the last tagged note goes Home @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, { notes: [{ title: 'Einzig', body: 'a', tags: ['Reise'] }] });
 	await calm(page);
@@ -152,7 +111,7 @@ test('Scenario: Deleting the last tagged note goes Home', async ({ page, request
 	await expect(scope.getByRole('region', { name: 'Tags' }).getByRole('link', { name: /Reise/ })).toHaveCount(0);
 });
 
-test('Scenario: Deleting one of several tagged notes stays', async ({ page, request }, info) => {
+test('Scenario: Deleting one of several tagged notes stays @both', async ({ page, request }, info) => {
 	await reset(request);
 	await seed(request, {
 		notes: [

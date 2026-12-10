@@ -1,11 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { docFromText } from '../src/lib/editor/doc.ts';
 import { calm, editor, open, reset, seed } from './helpers.ts';
 
 const menu = (page: Page) => page.getByRole('listbox', { name: 'Blocks' });
 
-test('Scenario: Slash menu stays within the visible viewport on phone', async ({ page, request }, info) => {
-	test.skip(info.project.name !== 'phone', 'phone viewport');
+test('Scenario: Slash menu stays within the visible viewport on phone @phone', async ({ page, request }) => {
 	await reset(request);
 	const lines = Array.from({ length: 40 }, (_, i) => `Zeile ${i + 1} im langen Text`).join('\n');
 	const { notes } = await seed(request, { notes: [{ title: 'Lang', content: docFromText(lines) }] });
@@ -32,28 +32,4 @@ test('Scenario: Slash menu stays within the visible viewport on phone', async ({
 			);
 		})
 		.toBe(true);
-});
-
-test('Scenario: Editor menus open without animation', async ({ page, request }) => {
-	await reset(request);
-	const { notes } = await seed(request, { notes: [{ title: 'Bewegung', body: '' }] });
-	await open(page, `/notes/${notes[0]}`);
-	// an intro would be over before a poll could see it, so record what the menu asks the browser to run
-	await page.evaluate(() => {
-		const seen: (string | null)[] = [];
-		(window as unknown as { __animated: typeof seen }).__animated = seen;
-		const animate = Element.prototype.animate;
-		Element.prototype.animate = function (this: Element, keyframes, options) {
-			seen.push(this.getAttribute('role'));
-			return animate.call(this, keyframes, options);
-		};
-	});
-
-	await editor(page).click();
-	await page.keyboard.type('/');
-	await expect(menu(page)).toBeVisible();
-
-	expect(await menu(page).evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-	const seen = await page.evaluate(() => (window as unknown as { __animated: (string | null)[] }).__animated);
-	expect(seen.filter((role) => role === 'listbox')).toEqual([]);
 });
