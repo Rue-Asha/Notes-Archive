@@ -24,6 +24,8 @@ async function pastViewport(page: Page): Promise<string[]> {
 }
 
 test('Scenario: No horizontal page scroll from 320 to 1920 @nightly', async ({ page, request }) => {
+	// five widths over every worst-case screen took 32 s on a CI worker and was still going at the 30 s limit
+	test.slow();
 	const list = await screens(page, request);
 	await calm(page);
 
