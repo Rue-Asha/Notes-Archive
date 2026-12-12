@@ -1,0 +1,39 @@
+# Throwaway: Homelab-Managment ci-overhaul spike S14 (rootless Podman on check01).
+# The PR carrying this file is closed and its branch deleted after one run.
+name: spike-podman
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: [self-hosted, homelab-check]
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host --init
+    steps:
+      - run: node -v
+      - run: npx --yes playwright@1.64.1 --version
+      - name: LAN must be unreachable
+        run: "! curl -k --max-time 5 https://192.168.0.22:8006"
+      - run: curl -fsS -o /dev/null https://github.com
+      - run: id
+
+  container-host-network:
+    needs: container
+    if: ${{ !cancelled() }}
+    runs-on: [self-hosted, homelab-check]
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host --init --network host
+    steps:
+      - run: node -v
+      - run: npx --yes playwright@1.64.1 --version
+      - name: LAN must be unreachable
+        run: "! curl -k --max-time 5 https://192.168.0.22:8006"
+      - run: curl -fsS -o /dev/null https://github.com
+      - run: id
