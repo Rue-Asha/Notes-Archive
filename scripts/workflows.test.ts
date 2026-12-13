@@ -48,7 +48,7 @@ test('Scenario: A checkout that keeps credentials fails the guard', () => {
 const gate = () => read('gate.yml');
 const uploadStep = (text: string) => text.match(/^ {6}- uses: actions\/upload-artifact@[^\n]*\n(?: {8,}.*\n?)*/gm) ?? [];
 
-const PICKER = 'Rue-Asha/ci/.github/workflows/picker.yml@86931b404e7264ef6d17b4d0c06db8d60c94572c # v1.3.0';
+const PICKER = 'Rue-Asha/ci/.github/workflows/picker.yml@071527fc630cd6f69523faecc875153526222a04 # v1.4.0';
 const FALLBACK = "needs.pick.outputs.runner || '\"ubuntu-24.04\"'";
 
 test('Scenario: The check is named checks / build-and-test', () => {
@@ -58,7 +58,7 @@ test('Scenario: The check is named checks / build-and-test', () => {
 	expect(ci).not.toMatch(/^ {2}ci:/m);
 	expect(ci.slice(ci.indexOf('\njobs:')).match(/^ {2}[\w-]+:$/gm)).toEqual(['  pick:', '  checks:', '  security-baseline:']);
 	expect(ci).toMatch(
-		/^ {2}security-baseline:\n {4}uses: Rue-Asha\/ci\/\.github\/workflows\/security-baseline\.yml@86931b404e7264ef6d17b4d0c06db8d60c94572c # v1\.3\.0$/m
+		/^ {2}security-baseline:\n {4}uses: Rue-Asha\/ci\/\.github\/workflows\/security-baseline\.yml@071527fc630cd6f69523faecc875153526222a04 # v1\.4\.0$/m
 	);
 	const g = gate();
 	const jobs = g.slice(g.indexOf('\njobs:')).match(/^ {2}[\w-]+:$/gm);
