@@ -11,8 +11,8 @@ test('Scenario: Harness is declared in AGENTS.md', () => {
 		'- proof-full: `npm run proof:full`',
 		'- run: `npm run dev` → http://localhost:5173',
 		'- package: `npm run package`',
-		'- ship: ask',
-		'- release: none'
+		'- ship: merge',
+		'- release: tag'
 	])
 		expect(section).toContain(line);
 });

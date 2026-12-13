@@ -11,8 +11,8 @@ editorial look with frosted glass. SvelteKit 3 + Svelte 5 + Vite + TypeScript, a
 - proof-full: `npm run proof:full`
 - run: `npm run dev` → http://localhost:5173
 - package: `npm run package` → dist/notes-archive-<version>.tgz + .sha256
-- ship: ask
-- release: none
+- ship: merge
+- release: tag
 
 SvelteKit 3: there is no `svelte.config.js` (config lives in `vite.config.ts`), and `$lib` is replaced by `#lib/...`
 imports with the `.ts` extension (package.json `imports`).

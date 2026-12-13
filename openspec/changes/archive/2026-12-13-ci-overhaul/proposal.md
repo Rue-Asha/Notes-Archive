@@ -1,0 +1,30 @@
+## Why
+
+Notes-Archive's release is the push run in disguise: `ci.yml` runs the gate again on every merge to `main`, uploads the tarball, and `release.yml` waits for that run and publishes its artifact. The fleet change `ci-overhaul` in Homelab-Managment (`openspec/changes/ci-overhaul/`) removes the push run and moves the release build into `release.yml`. This sibling change carries the Notes-Archive side; the fleet requirements (`app-release`, `ci-fleet`) live there and are pointed at, not restated.
+
+## What Changes
+
+- `release.yml`: `check-tag` (tag equals `v` + version, tagged commit is an ancestor of `origin/main`) → `build` (GitHub-hosted, own tarball) → `smoke` (boots the tarball, `/healthz` 200) → `publish` (same-run artifact, GitHub Release, provenance) → `bump` unchanged. There is no GHCR image.
+- `scripts/release/check-tag.sh` and `scripts/release/smoke.sh`, tested by `scripts/release.test.ts`.
+- `ci.yml` runs on `pull_request` only; `gate.yml` stops uploading `release-tarball` and keeps unpacking the tarball with `--strip-components=1` for e2e.
+- `docs/release.md` and the README describe the tag → build → smoke → publish path.
+- Specs: the `release` capability loses every push-run requirement (delta in this change). The guards "Release still finds the push run" and "A release that misses the push run fails the guard" become "Release builds its own tarball", "Release jobs run on GitHub-hosted only" and "A release that downloads from another run fails the guard"; "PR and push runs skip nightly tests" becomes "PR runs skip nightly tests". The runner picker, container and version bump are added to this change by the runner unit.
+
+## Non-Goals
+
+- The runner picker, the Playwright container and the version bump (runner unit, same change).
+- Rulesets, Dependabot and repo settings (fleet change, Homelab-Managment).
+- Changes to `npm run package`, the tarball layout or the app code.
+- Any release or tag from this unit.
+
+## Done criteria
+
+- [ ] `openspec validate ci-overhaul --strict` is green in this repo.
+- [ ] `release.yml` has no `gh run list`, no `run-id:` and no `actions: read`, and its jobs run on `ubuntu-24.04` only.
+- [ ] `check-tag.sh` fails a mismatching tag and a tag off `origin/main`; `smoke.sh` fails a server that never answers `/healthz`.
+- [ ] `ci.yml` has no `push` trigger and `gate.yml` uploads no `release-tarball`.
+- [ ] `npm run proof` is green.
+
+## Appetite
+
+One session (the release half of the fleet change).
