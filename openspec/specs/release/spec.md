@@ -210,11 +210,11 @@ A GitHub Release SHALL be published only by `.github/workflows/release.yml`, onl
 - **THEN** it has one `updates` entry for `github-actions`, `interval: monthly`, one group with `patterns: ["*"]`, and no `npm` entry
 - **proof:** unit
 
-### Requirement: Version 0.4.2
-`package.json` and `package-lock.json` SHALL carry version `0.4.2`, the patch bump that ships the CI changes so `release.yml` can tag and publish them.
+### Requirement: Version 0.4.3
+`package.json` and `package-lock.json` SHALL carry version `0.4.3`, the patch bump that ships the local `proof:full` change so `release.yml` can tag and publish it.
 
-#### Scenario: Package and lockfile carry 0.4.2
+#### Scenario: Package and lockfile carry 0.4.3
 - **WHEN** `package.json` and `package-lock.json` are read
-- **THEN** `package.json` `version`, the lockfile's top-level `version` and `packages[""].version` are all `0.4.2`
-- **proof:** unit ("Scenario: Package and lockfile carry 0.4.2" in `scripts/version.test.ts`)
+- **THEN** `package.json` `version`, the lockfile's top-level `version` and `packages[""].version` are all `0.4.3`
+- **proof:** unit ("Scenario: Package and lockfile carry 0.4.3" in `scripts/version.test.ts`)
 
