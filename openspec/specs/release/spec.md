@@ -156,6 +156,11 @@ A GitHub Release SHALL be published only by `.github/workflows/release.yml`, onl
 - **THEN** its `runs-on` is `ubuntu-24.04` (or it is the `bump` reusable call) and nothing references `needs.pick` or `homelab-check`
 - **proof:** unit ("Scenario: Release jobs run on GitHub-hosted only" in `scripts/workflows.test.ts`)
 
+#### Scenario: Every setup-node step disables the package-manager cache
+- **WHEN** every workflow file under `.github/workflows/` is read, `release.yml` included
+- **THEN** each `actions/setup-node` step sets `package-manager-cache: false`, so no build or smoke job restores or saves a cache that could poison the release
+- **proof:** unit ("Scenario: Every setup-node step disables the package-manager cache" in `scripts/workflows.test.ts`)
+
 #### Scenario: A release that downloads from another run fails the guard
 - **WHEN** `release.yml` is changed so that `publish` downloads `release-tarball` with a `run-id:`, or the download of `release-tarball` is removed
 - **THEN** the guard that checks `publish` reports it

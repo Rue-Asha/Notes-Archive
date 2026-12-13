@@ -37,6 +37,7 @@ jobs:
         with:
           # One exact version, identical in gate, nightly and release build.
           node-version: 22.24.0
+          package-manager-cache: false
 
       - run: npm ci
 
