@@ -60,5 +60,6 @@ Copy `data/notes-archive.db` on the host before the first start of 0.2.0: migrat
 ## Release
 
 Bump `version` in `package.json`, merge to `main`, then push the tag `vX.Y.Z` that matches it. The release workflow
-publishes the tarball built by the CI run on that commit, with its checksum and a build attestation, and opens a pin-bump
-PR in `Rue-Asha/Homelab-Managment`. The steps, the checks and the runner setup are in [docs/release.md](docs/release.md).
+refuses a tag that doesn't match `package.json` or isn't on `main`, builds the tarball itself, boots it once (`/healthz`
+must answer 200), and only then publishes it with its checksum and a build attestation and opens a pin-bump PR in
+`Rue-Asha/Homelab-Managment`. The steps, the checks and the runner setup are in [docs/release.md](docs/release.md).
