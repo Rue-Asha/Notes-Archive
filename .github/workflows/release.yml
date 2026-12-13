@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
 
       # No dependency cache here, a poisoned one would ship.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # One exact version, identical in gate, nightly and release build.
           node-version: 22.24.0
@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: scripts/release
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.24.0
           package-manager-cache: false
@@ -122,7 +122,7 @@ jobs:
     needs: publish
     permissions:
       contents: read
-    uses: Rue-Asha/ci/.github/workflows/bump-pin.yml@7b49f3dcf37c61aea3722e68917bc06db507f386 # v1.1.0
+    uses: Rue-Asha/ci/.github/workflows/bump-pin.yml@ed47510b066c92029bf55763a95626a3bfcd826f # v1.2.0
     with:
       app: notes-archive
       host_vars_path: ansible/inventory/host_vars/notes-archive01/vars.yml
